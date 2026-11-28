@@ -27,7 +27,7 @@ export default function AdicionarCartaoForm() {
       if (!r1.ok) throw new Error(d1.erro || "Erro ao iniciar cadastro.");
 
       const { error: initError } = await initPaymentSheet({
-        merchantDisplayName: "Ortoo",
+        merchantDisplayName: "Mech: Assistência veicular",
         setupIntentClientSecret: d1.client_secret,
         returnURL: "ortoo://stripe-redirect",
         allowsDelayedPaymentMethods: false,

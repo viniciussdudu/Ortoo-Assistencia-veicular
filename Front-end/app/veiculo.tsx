@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
     ActivityIndicator,
+    KeyboardAvoidingView,
     Modal,
     Platform,
     ScrollView,
@@ -12,6 +13,7 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
     ApiError,
     Manutencao,
@@ -261,7 +263,13 @@ export default function PerfilVeiculo() {
   );
 
   return (
-    <ScrollView style={styles.tela} contentContainerStyle={styles.scroll}>
+    <SafeAreaView style={styles.tela}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    <ScrollView
+      contentContainerStyle={styles.scroll}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+    >
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.conteudo}>
         <View style={styles.topo}>
@@ -361,7 +369,7 @@ export default function PerfilVeiculo() {
         {veiculo.manutencoes.length === 0 ? (
           <View style={styles.cartaoSimples}>
             <Text style={styles.textoVazio}>
-              Nenhum serviço registrado ainda. Os atendimentos feitos pelo Örtöö
+              Nenhum serviço registrado ainda. Os atendimentos feitos pelo Mech
               aparecem aqui automaticamente.
             </Text>
           </View>
@@ -445,7 +453,8 @@ export default function PerfilVeiculo() {
       </View>
 
       <Modal visible={modalKm} transparent animationType="fade">
-        <View style={styles.modalFundo}>
+        <KeyboardAvoidingView style={styles.modalFundo} behavior="padding">
+          <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled">
           <View style={styles.modalCaixa}>
             <Text style={styles.modalTitulo}>Atualizar quilometragem</Text>
             <TextInput
@@ -475,9 +484,12 @@ export default function PerfilVeiculo() {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
     </ScrollView>
+    </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
@@ -728,6 +740,7 @@ const criarEstilos = (CORES: Cores) =>
     justifyContent: "center",
     padding: 24,
   },
+  modalScroll: { flexGrow: 1, justifyContent: "center" },
   modalCaixa: {
     width: "100%",
     maxWidth: 380,

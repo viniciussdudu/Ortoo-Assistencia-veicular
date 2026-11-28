@@ -81,6 +81,7 @@ router.post("/solicitacoes/cancelar", async (req, res) => {
 // Rotas de Prestadores
 router.get("/prestadores", prestadorController.listarPrestadores);
 router.put("/prestadores/localizacao", requireAuth, prestadorController.atualizarLocalizacao);
+router.put("/prestadores/disponibilidade", requireAuth, prestadorController.atualizarDisponibilidade);
 router.post("/servicos", requireAuth, prestadorController.cadastrarServico);
 
 // Rota para listar prestadores por categoria de serviço

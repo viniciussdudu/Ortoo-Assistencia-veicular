@@ -249,6 +249,13 @@ export function atualizarLocalizacaoPrestador(latitude: number, longitude: numbe
   );
 }
 
+export function atualizarDisponibilidadePrestador(disponivel: boolean) {
+  return request<{ sucesso: boolean; disponivel: boolean }>(
+    "/prestadores/disponibilidade",
+    { method: "PUT", body: { disponivel } },
+  );
+}
+
 /* ==================== SOLICITAÇÕES ==================== */
 
 export type SolicitacaoStatus =
@@ -457,7 +464,8 @@ export function atualizarQuilometragem(id: number, km_atual: number) {
 
 // O backend descobre o prestador pelo token; o app não envia prestador_id.
 export type CadastrarServicoInput = {
-  categoria_id: number;
+  categoria_id?: number;
+  categoria_nome?: string;
   preco_base: number;
 };
 

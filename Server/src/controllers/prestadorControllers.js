@@ -106,12 +106,45 @@ async function atualizarLocalizacao(req, res) {
   }
 }
 
+async function atualizarDisponibilidade(req, res) {
+  const disponivel = req.body?.disponivel;
+  if (typeof disponivel !== "boolean") {
+    return res.status(400).json({ erro: "Informe se o prestador está disponível." });
+  }
+
+  try {
+    const [perfis] = await db.execute(
+      "SELECT id FROM perfis_prestadores WHERE usuario_id = ? LIMIT 1",
+      [req.userId]
+    );
+    if (perfis.length === 0) {
+      return res.status(404).json({ erro: "Perfil de prestador não encontrado." });
+    }
+
+    await db.execute(
+      "UPDATE perfis_prestadores SET disponivel = ? WHERE usuario_id = ?",
+      [disponivel, req.userId]
+    );
+    return res.json({ sucesso: true, disponivel });
+  } catch (erro) {
+    console.error("Erro ao atualizar disponibilidade do prestador:", erro);
+    return res.status(500).json({ erro: "Falha ao atualizar disponibilidade." });
+  }
+}
+
 async function cadastrarServico(req, res) {
-  const categoriaId = Number(req.body?.categoria_id);
+  let categoriaId = Number(req.body?.categoria_id);
+  const categoriaNome = typeof req.body?.categoria_nome === "string"
+    ? req.body.categoria_nome.trim()
+    : "";
   const preco = Number(req.body?.preco_base);
 
-  if (!Number.isInteger(categoriaId) || categoriaId <= 0) {
-    return res.status(400).json({ erro: "Informe uma categoria válida." });
+  if (categoriaNome) {
+    if (categoriaNome.length > 50) {
+      return res.status(400).json({ erro: "O nome do serviço deve ter até 50 caracteres." });
+    }
+  } else if (!Number.isInteger(categoriaId) || categoriaId <= 0) {
+    return res.status(400).json({ erro: "Escolha uma categoria ou escreva um serviço." });
   }
 
   const centavosValidos =
@@ -136,10 +169,26 @@ async function cadastrarServico(req, res) {
     }
     const prestadorId = perfis[0].id;
 
-    const [categorias] = await db.execute(
-      "SELECT id, nome FROM categorias_servico WHERE id = ?",
-      [categoriaId]
-    );
+    let categorias;
+    if (categoriaNome) {
+      [categorias] = await db.execute(
+        "SELECT id, nome FROM categorias_servico WHERE LOWER(TRIM(nome)) = LOWER(?) LIMIT 1",
+        [categoriaNome]
+      );
+      if (categorias.length === 0) {
+        const [novaCategoria] = await db.execute(
+          "INSERT INTO categorias_servico (nome, descricao) VALUES (?, ?)",
+          [categoriaNome, "Serviço cadastrado por prestador"]
+        );
+        categorias = [{ id: novaCategoria.insertId, nome: categoriaNome }];
+      }
+      categoriaId = categorias[0].id;
+    } else {
+      [categorias] = await db.execute(
+        "SELECT id, nome FROM categorias_servico WHERE id = ?",
+        [categoriaId]
+      );
+    }
     if (categorias.length === 0) {
       return res.status(404).json({ erro: "Categoria não encontrada." });
     }
@@ -172,4 +221,9 @@ async function cadastrarServico(req, res) {
   }
 }
 
-module.exports = { listarPrestadores, atualizarLocalizacao, cadastrarServico };
+module.exports = {
+  listarPrestadores,
+  atualizarLocalizacao,
+  atualizarDisponibilidade,
+  cadastrarServico,
+};

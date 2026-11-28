@@ -206,10 +206,14 @@ export default function Cadastro() {
     <Stack.Screen options={{ headerShown: false }} />
 
     <KeyboardAvoidingView
-    behavior={Platform.OS === "ios" ? "padding" : undefined}
+    behavior="padding"
     style={{ flex: 1 }}
     >
-    <ScrollView contentContainerStyle={styles.scrollContent}>
+    <ScrollView
+    contentContainerStyle={styles.scrollContent}
+    keyboardShouldPersistTaps="handled"
+    keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+    >
     <View style={styles.formCard}>
     <TouchableOpacity style={styles.botaoVoltar} onPress={() => router.back()}>
     <MaterialCommunityIcons name="arrow-left" size={20} color={CORES.texto} />
