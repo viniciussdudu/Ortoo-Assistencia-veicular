@@ -6,11 +6,20 @@
 
 ### Time: Vinicius Eduardo De Sousa Silveira, Arthur Pereira Bispo, Klaus Henrique Otaviano Souza, Daniel Vinicius Da Silva, Samara Coelho da Silva, Thiago Soares Ribeiro Nunes De Carvalho
 
-#  ÖRTÖÖ — Assistência Veicular Sob Demanda
+# Mech: Assistência veicular
+
+<div align="center">
+  <img src="Front-end/assets/images/Logo-Mech-old.jpeg" alt="Logo Mech" width="250" />
+  <p><strong>Mobilidade, segurança e resposta rápida na palma da sua mão.</strong></p>
+</div>
 
 > **Mobilidade, segurança e resposta rápida na palma da sua mão.**
 
-O **ÖRTÖÖ** é uma plataforma de assistência veicular sob demanda que conecta, por meio da geolocalização em tempo real, motoristas em situações de emergência a prestadores de serviços automotivos próximos, de forma rápida, transparente e totalmente sem a necessidade de mensalidades ou contratos engessados.
+O **Mech: Assistência veicular** é uma plataforma de assistência sob demanda que conecta, por meio da geolocalização em tempo real, motoristas em situações de emergência a prestadores de serviços automotivos próximos, sem mensalidades ou contratos engessados.
+
+## Executar o projeto
+
+Consulte o [guia para executar o projeto](Docs/Como_Executar.md).
 
 ---
 
@@ -22,21 +31,13 @@ Imprevistos no trânsito — como pneu furado, falta de combustível (pane seca)
 * ** Burocracia e Custos Fixos:** Obrigatoriedade de assinaturas mensais ou anuais em seguros e associações, mesmo para quem raramente utiliza o serviço.
 * ** Falta de Transparência:** Dificuldade em rastrear a localização do prestador em tempo real e incerteza sobre os prazos de chegada.
 
-O **ÖRTÖÖ** resolve essa dor ao transformar a assistência veicular em um serviço moderno **sob demanda (*pay-per-use*)**, acionado diretamente pelo smartphone.
+O **Mech: Assistência veicular** resolve essa dor ao transformar a assistência em um serviço moderno **sob demanda (*pay-per-use*)**, acionado diretamente pelo smartphone.
 
 ---
 
 ##  Quem Nós Somos
 
 Somos uma solução tecnológica focada em **mobilidade, segurança e eficiência**. Atuamos como a ponte inteligente entre quem precisa de socorro imediato nas ruas e os profissionais capacitados para resolver o problema, utilizando geolocalização precisa para otimizar o tempo de resposta e reduzir custos operacionais.
-
----
-
-##  Origem do Nome
-
-A palavra **ÖRTÖÖ** (pronuncia-se *Ortô*) tem origem no antigo Império Mongol. O *Örtöö* era um eficiente sistema postal de postos de rota e mensageiros criado para cobrir grandes distâncias, garantindo socorro, suprimentos e comunicação rápida aos viajantes ao longo do caminho.
-
-Resgatamos essa essência histórica de **suporte, conexão e prontidão em rotas** para dar vida à nossa plataforma.
 
 ---
 
@@ -72,3 +73,14 @@ Nossa plataforma atende de forma integrada às duas pontas do ecossistema:
 [sprint 1](docs/Sprints/sprint%201_%20criação%20de%20contas%20e%20etc.pdf) : [Release]()
 
 [sprint 2](docs/Sprints/Sprint_2_Planejamento.md) : [Release]()
+
+## Testes automatizados
+
+Os testes unitários do servidor usam o test runner nativo do Node.js e simulam o banco de dados, sem precisar conectar ao MySQL:
+
+```bash
+cd Server
+npm test
+```
+
+Os testes cobrem atualização de perfil, suporte, disponibilidade do prestador e cadastro de serviços.

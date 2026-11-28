@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Ortoo",
+    "name": "Mech: Assistência veicular",
     "owner": "suaresexpo",
     "slug": "Ortoo",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/Logo-Mech-icon.png",
     "scheme": "ortoo",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -15,10 +15,8 @@
     "android": {
       "package": "com.suaresexpo.ortoo",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#0B2644",
+        "foregroundImage": "./assets/images/Logo-Mech-icon.png"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
@@ -29,13 +27,13 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/Logo-Mech-icon.png"
     },
     "plugins": [
       [
         "expo-image-picker",
         {
-          "photosPermission": "Permita escolher uma foto para o seu perfil no Örtöö.",
+          "photosPermission": "Permita escolher uma foto para o seu perfil no Mech.",
           "cameraPermission": false,
           "microphonePermission": false
         }
@@ -44,19 +42,19 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
+          "image": "./assets/images/Logo-Mech-horizontal.png",
+          "imageWidth": 280,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#0B2644",
           "dark": {
-            "backgroundColor": "#000000"
+            "backgroundColor": "#0B2644"
           }
         }
       ],
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "O Ortoo usa sua localizacao para encontrar prestadores proximos."
+          "locationAlwaysAndWhenInUsePermission": "O Mech usa sua localização para encontrar prestadores próximos."
         }
       ],
       [

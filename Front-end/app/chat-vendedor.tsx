@@ -32,7 +32,7 @@ export default function ChatVendedor() {
   const { vendedor, solicitacaoId: solicitacaoIdParam } = useLocalSearchParams<{ vendedor?: string; solicitacaoId?: string }>();
   const listaRef = useRef<ScrollView>(null);
   const solicitacaoId = Number(solicitacaoIdParam);
-  const [nomePrestador, setNomePrestador] = useState(vendedor?.trim() || "Prestador Örtöö");
+  const [nomePrestador, setNomePrestador] = useState(vendedor?.trim() || "Prestador Mech");
   const nomeVendedor = nomePrestador;
   const [texto, setTexto] = useState("");
   const [mensagens, setMensagens] = useState<MensagemChat[]>([]);
@@ -90,12 +90,12 @@ export default function ChatVendedor() {
   }
 
   return (
-    <SafeAreaView style={styles.tela} edges={["top", "left", "right"]}>
+    <SafeAreaView style={styles.tela}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior="padding"
       >
         <View style={styles.cabecalho}>
           <TouchableOpacity

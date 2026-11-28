@@ -2,6 +2,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import {
+    KeyboardAvoidingView,
     Platform,
     ScrollView,
     StyleSheet,
@@ -10,6 +11,7 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { ApiError, TipoVeiculo, criarVeiculo } from "../src/services/api";
 import { Cores, useEstilos, useTema } from "../src/tema";
 
@@ -93,11 +95,13 @@ export default function CadastrarVeiculo() {
   }
 
   return (
-    <ScrollView
-      style={styles.tela}
-      contentContainerStyle={styles.scroll}
-      keyboardShouldPersistTaps="handled"
-    >
+    <SafeAreaView style={styles.tela}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+      >
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.conteudo}>
         <View style={styles.topo}>
@@ -220,7 +224,9 @@ export default function CadastrarVeiculo() {
           </Text>
         </TouchableOpacity>
       </View>
-    </ScrollView>
+      </ScrollView>
+    </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 

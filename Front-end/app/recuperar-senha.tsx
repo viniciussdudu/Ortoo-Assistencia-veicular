@@ -3,12 +3,16 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { ApiError, recuperarSenha } from "../src/services/api";
 import { Cores, useEstilos, useTema } from "../src/tema";
 
@@ -58,9 +62,15 @@ export default function RecuperarSenha() {
   }
 
   return (
-    <View style={styles.container}>
-      <Stack.Screen options={{ title: "Recuperar Senha" }} />
-      <View style={styles.formCard}>
+    <SafeAreaView style={styles.tela}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+      >
+        <Stack.Screen options={{ title: "Recuperar Senha" }} />
+        <View style={styles.formCard}>
         <Text style={styles.title}>Redefinir Senha</Text>
         <Text style={styles.subtitle}>
           Digite o e-mail da sua conta e cadastre sua nova senha de 6 dígitos.
@@ -115,15 +125,18 @@ export default function RecuperarSenha() {
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
           <Text style={styles.backButtonText}>Voltar</Text>
         </TouchableOpacity>
-      </View>
-    </View>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
+  tela: { flex: 1, backgroundColor: CORES.fundo },
   container: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
