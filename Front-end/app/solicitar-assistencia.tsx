@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+    KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -12,6 +13,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   ApiError,
   Categoria,
@@ -128,7 +130,13 @@ export default function SolicitarAssistencia() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <SafeAreaView style={styles.keyboardContainer}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    <ScrollView
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+    >
       <Text style={styles.titulo}>Solicitar assistência</Text>
       <Pressable accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace("/home")}>
         <Text style={styles.acao}>Voltar</Text>
@@ -195,11 +203,14 @@ export default function SolicitarAssistencia() {
         <Text style={styles.botaoTexto}>Pedir ajuda agora</Text>
       </Pressable>
     </ScrollView>
+    </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
+  keyboardContainer: { flex: 1, backgroundColor: CORES.fundo },
   container: { padding: 24, gap: 16 },
   acao: { color: CORES.destaque, fontWeight: "700", paddingVertical: 8 },
   titulo: { fontSize: 24, fontWeight: "700", color: CORES.texto },

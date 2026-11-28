@@ -158,28 +158,6 @@ const OPCOES_TEMA: {
       }
     };
 
-    const getStatusBadge = (status: string) => {
-      const isConcluido = status === "Concluído" || status === "PAGO";
-      const isCancelado = status === "Cancelado" || status === "CANCELADO";
-
-      if (isConcluido) {
-        return {
-          style: styles.statusConcluido,
-          textoStyle: styles.statusTextoConcluido,
-        };
-      }
-      if (isCancelado) {
-        return {
-          style: styles.statusCancelado,
-          textoStyle: styles.statusTextoCancelado,
-        };
-      }
-      return {
-        style: styles.statusPadrao,
-        textoStyle: styles.statusTextoPadrao,
-      };
-    };
-
     if (loading) {
       return (
         <View style={[styles.container, styles.center]}>
@@ -247,7 +225,8 @@ const OPCOES_TEMA: {
           </Text>
           </View>
 
-          <TouchableOpacity style={styles.botaoAcao} onPress={abrirModalEdicao}>
+          <View style={styles.acoesPerfil}>
+          <TouchableOpacity style={styles.botaoAcao} onPress={abrirModalEdicao} activeOpacity={0.8}>
           <MaterialCommunityIcons
           name="account-edit-outline"
           size={18}
@@ -255,6 +234,23 @@ const OPCOES_TEMA: {
           />
           <Text style={styles.botaoAcaoTexto}>Editar perfil</Text>
           </TouchableOpacity>
+          <TouchableOpacity
+          style={[styles.botaoSair, saindo && styles.botaoSairDesabilitado]}
+          onPress={handleLogout}
+          disabled={saindo}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          >
+          {saindo ? (
+            <ActivityIndicator color={CORES.erro} size="small" />
+          ) : (
+            <>
+            <MaterialCommunityIcons name="logout" size={18} color={CORES.erro} />
+            <Text style={styles.botaoSairTexto}>Sair da Conta</Text>
+            </>
+          )}
+          </TouchableOpacity>
+          </View>
           {!!avisoPerfil && <Text accessibilityLiveRegion="polite" style={[styles.infoTexto, { color: CORES.sucesso }]}>{avisoPerfil}</Text>}
           </View>
 
@@ -371,35 +367,6 @@ const OPCOES_TEMA: {
           </TouchableOpacity>
           </View>
 
-          {/* HISTÓRICO DE ATENDIMENTOS */}
-          <View style={styles.secaoContainer}>
-          <Text style={styles.secaoTitulo}>Histórico de atendimentos</Text>
-          {usuario.historico && usuario.historico.length > 0 ? (
-            usuario.historico.map((item) => {
-              const badge = getStatusBadge(item.status);
-              return (
-                <View key={item.id} style={styles.card}>
-                <View style={styles.historicoLinha}>
-                <View style={styles.historicoInfo}>
-                <Text style={styles.historicoProblema}>
-                {item.problema || "Solicitação de Socorro"}
-                </Text>
-                <Text style={styles.historicoData}>{item.data}</Text>
-                </View>
-                <View style={[styles.statusBadge, badge.style]}>
-                <Text style={badge.textoStyle}>{item.status}</Text>
-                </View>
-                </View>
-                </View>
-              );
-            })
-          ) : (
-            <Text style={styles.textoVazio}>
-            Nenhum histórico de atendimento encontrado.
-            </Text>
-          )}
-          </View>
-
           {/* APARÊNCIA */}
           <View style={styles.secaoContainer}>
             <Text style={styles.secaoTitulo}>Aparência</Text>
@@ -429,26 +396,6 @@ const OPCOES_TEMA: {
             </View>
           </View>
 
-          {/* BOTÃO DE SAIR */}
-          <TouchableOpacity
-          style={[styles.botaoSair, saindo && styles.botaoSairDesabilitado]}
-          onPress={handleLogout}
-          disabled={saindo}
-          activeOpacity={0.8}
-          >
-          {saindo ? (
-            <ActivityIndicator color={CORES.erro} size="small" />
-          ) : (
-            <>
-            <MaterialCommunityIcons
-            name="logout"
-            size={20}
-            color={CORES.erro}
-            />
-            <Text style={styles.botaoSairTexto}>Sair da Conta</Text>
-            </>
-          )}
-          </TouchableOpacity>
           </ScrollView>
 
           {/* MODAL DE EDIÇÃO DE PERFIL */}
@@ -459,7 +406,7 @@ const OPCOES_TEMA: {
           onRequestClose={() => setModalVisivel(false)}
           >
           <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior="padding"
           style={styles.modalFundo}
           >
           <View style={styles.modalConteudo}>
@@ -470,7 +417,11 @@ const OPCOES_TEMA: {
           </TouchableOpacity>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+          >
           <Text style={styles.modalLabel}>Nome</Text>
           <TextInput
           style={styles.modalInput}
@@ -651,14 +602,23 @@ const OPCOES_TEMA: {
     botaoAcao: {
       flexDirection: "row",
       alignItems: "center",
+      justifyContent: "center",
       gap: 8,
-      marginTop: 16,
+      flex: 1,
+      minHeight: 44,
       backgroundColor: CORES.cartao,
       borderWidth: 1,
       borderColor: CORES.borda,
-      borderRadius: 20,
-      paddingVertical: 8,
-      paddingHorizontal: 18,
+      borderRadius: 12,
+      paddingVertical: 10,
+      paddingHorizontal: 8,
+    },
+    acoesPerfil: {
+      flexDirection: "row",
+      alignItems: "center",
+      alignSelf: "stretch",
+      gap: 10,
+      marginTop: 16,
     },
     botaoAcaoTexto: {
       color: CORES.destaque,
@@ -791,12 +751,14 @@ const OPCOES_TEMA: {
       alignItems: "center",
       justifyContent: "center",
       gap: 8,
+      flex: 1,
+      minHeight: 44,
       backgroundColor: CORES.erroSuave,
-                                   borderWidth: 1,
-                                   borderColor: CORES.erro,
-                                   borderRadius: 12,
-                                   paddingVertical: 14,
-                                   marginTop: 12,
+      borderWidth: 1,
+      borderColor: CORES.erro,
+      borderRadius: 12,
+      paddingVertical: 10,
+      paddingHorizontal: 8,
     },
     botaoSairDesabilitado: {
       opacity: 0.5,
@@ -804,7 +766,7 @@ const OPCOES_TEMA: {
     botaoSairTexto: {
       color: CORES.erro,
       fontWeight: "700",
-      fontSize: 15,
+      fontSize: 13,
     },
     textoErro: {
       fontSize: 15,

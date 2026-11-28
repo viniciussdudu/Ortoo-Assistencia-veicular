@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -49,6 +48,7 @@ export default function CadastrarServico() {
   const [jaCadastradas, setJaCadastradas] = useState<number[]>([]);
 
   const [categoriaId, setCategoriaId] = useState<number | null>(null);
+  const [categoriaPersonalizada, setCategoriaPersonalizada] = useState("");
   const [preco, setPreco] = useState("");
   const [erroCategoria, setErroCategoria] = useState<string | null>(null);
   const [erroPreco, setErroPreco] = useState<string | null>(null);
@@ -84,8 +84,13 @@ export default function CadastrarServico() {
   async function salvar() {
     let valido = true;
 
-    if (categoriaId === null) {
-      setErroCategoria("Escolha uma categoria.");
+    const nomePersonalizado = categoriaPersonalizada.trim();
+    const usandoPersonalizada = nomePersonalizado.length > 0;
+    if (categoriaId === null && !usandoPersonalizada) {
+      setErroCategoria("Escolha uma categoria ou escreva um serviço.");
+      valido = false;
+    } else if (usandoPersonalizada && nomePersonalizado.length > 50) {
+      setErroCategoria("O nome do serviço deve ter até 50 caracteres.");
       valido = false;
     } else {
       setErroCategoria(null);
@@ -102,12 +107,14 @@ export default function CadastrarServico() {
       setErroPreco(null);
     }
 
-    if (!valido || categoriaId === null || valor === null) return;
+    if (!valido || valor === null) return;
 
     setSalvando(true);
     try {
       await cadastrarServico({
-        categoria_id: categoriaId,
+        ...(usandoPersonalizada
+          ? { categoria_nome: nomePersonalizado }
+          : { categoria_id: categoriaId! }),
         preco_base: valor,
       });
       Alert.alert("Serviço cadastrado", "O serviço já aparece no seu perfil.", [
@@ -175,7 +182,7 @@ export default function CadastrarServico() {
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -186,7 +193,7 @@ export default function CadastrarServico() {
 
           <Text style={styles.titulo}>Cadastrar serviço</Text>
           <Text style={styles.subtitulo}>
-            Escolha a categoria e defina o preço base que você cobra.
+            Escolha um serviço da lista ou escreva outro, depois informe o preço base.
           </Text>
 
           {/* CATEGORIA */}
@@ -213,6 +220,7 @@ export default function CadastrarServico() {
                     activeOpacity={0.8}
                     onPress={() => {
                       setCategoriaId(cat.id);
+                      setCategoriaPersonalizada("");
                       setErroCategoria(null);
                     }}
                   >
@@ -237,6 +245,23 @@ export default function CadastrarServico() {
                 );
               })
             )}
+
+            <Text style={styles.ouTexto}>Não encontrou? Escreva o serviço</Text>
+            <View style={[styles.campoTexto, erroCategoria && styles.campoErro]}>
+              <TextInput
+                style={styles.inputTexto}
+                value={categoriaPersonalizada}
+                onChangeText={(texto) => {
+                  setCategoriaPersonalizada(texto);
+                  if (texto.trim()) setCategoriaId(null);
+                  setErroCategoria(null);
+                }}
+                placeholder="Ex.: troca de correia"
+                placeholderTextColor={CORES.textoSuave}
+                maxLength={50}
+                returnKeyType="next"
+              />
+            </View>
 
             {erroCategoria ? (
               <Text style={styles.erroCampo}>{erroCategoria}</Text>
@@ -366,6 +391,24 @@ const criarEstilos = (CORES: Cores) =>
     fontSize: 13,
     color: CORES.textoSuave,
     marginTop: 3,
+  },
+  ouTexto: {
+    color: CORES.textoSuave,
+    fontSize: 13,
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  campoTexto: {
+    backgroundColor: CORES.cartao,
+    borderWidth: 1,
+    borderColor: CORES.borda,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+  },
+  inputTexto: {
+    paddingVertical: 14,
+    fontSize: 16,
+    color: CORES.texto,
   },
   campo: {
     flexDirection: "row",

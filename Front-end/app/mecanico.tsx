@@ -7,6 +7,7 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TouchableOpacity,
   View,
@@ -16,6 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import {
   ApiError,
   atualizarStatusSolicitacao,
+  atualizarDisponibilidadePrestador,
   getUserProfile,
   listarPrestadores,
   listarSolicitacoesPendentes,
@@ -48,6 +50,7 @@ export default function Mecanico() {
   const [loading, setLoading] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
   const [saindo, setSaindo] = useState(false);
+  const [atualizandoDisponibilidade, setAtualizandoDisponibilidade] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [usuario, setUsuario] = useState<UserProfile | null>(null);
   const [prestador, setPrestador] = useState<Prestador | null>(null);
@@ -106,6 +109,22 @@ const carregar = useCallback(async () => {
     setAtualizando(true);
     await carregar();
     setAtualizando(false);
+  }
+
+  async function alterarDisponibilidade(disponivel: boolean) {
+    if (!prestador || atualizandoDisponibilidade) return;
+    setAtualizandoDisponibilidade(true);
+    try {
+      await atualizarDisponibilidadePrestador(disponivel);
+      setPrestador((atual) => atual && { ...atual, disponivel });
+    } catch (e) {
+      Alert.alert(
+        "Não foi possível atualizar",
+        e instanceof ApiError ? e.message : "Verifique a conexão e tente novamente."
+      );
+    } finally {
+      setAtualizandoDisponibilidade(false);
+    }
   }
 
   async function handleLogout() {
@@ -249,25 +268,22 @@ const carregar = useCallback(async () => {
                 <Text style={styles.secaoTitulo}>Atendimento</Text>
                 <View style={styles.card}>
                   <View style={styles.linhaEntre}>
-                    <Text style={styles.rotulo}>Situação</Text>
-                    <View
-                      style={[
-                        styles.statusBadge,
-                        prestador.disponivel
-                          ? styles.statusAtivo
-                          : styles.statusInativo,
-                      ]}
-                    >
-                      <Text
-                        style={
-                          prestador.disponivel
-                            ? styles.statusTextoAtivo
-                            : styles.statusTextoInativo
-                        }
-                      >
-                        {prestador.disponivel ? "Disponível" : "Indisponível"}
+                    <View style={styles.disponibilidadeTexto}>
+                      <Text style={styles.rotulo}>Disponível para serviços</Text>
+                      <Text style={styles.infoTexto}>
+                        {prestador.disponivel ? "Aceitando solicitações" : "Solicitações pausadas"}
                       </Text>
                     </View>
+                    <Switch
+                      value={prestador.disponivel}
+                      onValueChange={alterarDisponibilidade}
+                      disabled={atualizandoDisponibilidade}
+                      accessibilityRole="switch"
+                      accessibilityLabel="Disponível para serviços"
+                      accessibilityState={{ checked: prestador.disponivel, disabled: atualizandoDisponibilidade }}
+                      trackColor={{ false: CORES.borda, true: CORES.sucesso }}
+                      thumbColor={CORES.cartao}
+                    />
                   </View>
 
                   <View style={[styles.linhaEntre, styles.linhaEspaco]}>
@@ -610,6 +626,10 @@ const criarEstilos = (CORES: Cores) =>
     justifyContent: "space-between",
     alignItems: "center",
     gap: 10,
+  },
+  disponibilidadeTexto: {
+    flex: 1,
+    gap: 3,
   },
   linhaEspaco: {
     marginTop: 12,

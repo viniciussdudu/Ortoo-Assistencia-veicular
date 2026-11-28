@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  Image,
   Platform,
   ScrollView,
   StyleSheet,
@@ -57,7 +58,7 @@ export default function Index() {
       <Stack.Screen options={{ headerShown: false }} />
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior="padding"
         style={styles.keyboardView}
       >
         <ScrollView
@@ -67,9 +68,15 @@ export default function Index() {
           <View style={styles.formCard}>
             {/* Header da Marca */}
             <View style={styles.header}>
-              <Text style={styles.brandTitle}>Örtöö</Text>
+              <Image
+                source={require("../assets/images/Logo-Mech-horizontal.png")}
+                style={styles.logoMarca}
+                resizeMode="contain"
+                accessible
+                accessibilityLabel="Mech: Assistência veicular"
+              />
               <Text style={styles.subtitle}>
-                Assistência veicular rápida e em tempo real.
+                Assistência rápida e em tempo real.
               </Text>
             </View>
 
@@ -163,11 +170,10 @@ const criarEstilos = (CORES: Cores) =>
     alignItems: "center",
     marginBottom: 36,
   },
-  brandTitle: {
-    fontSize: 40,
-    fontWeight: "800",
-    color: CORES.texto,
-    letterSpacing: -1,
+  logoMarca: {
+    width: 300,
+    height: 114,
+    alignSelf: "center",
   },
   subtitle: {
     fontSize: 14,

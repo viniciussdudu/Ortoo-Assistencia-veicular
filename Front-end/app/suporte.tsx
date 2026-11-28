@@ -132,6 +132,7 @@ export default function SuporteScreen() {
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: cores.fundo }]}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <Stack.Screen options={{ headerShown: false }} />
 
         {/* Cabeçalho */}
@@ -143,7 +144,7 @@ export default function SuporteScreen() {
         <MaterialCommunityIcons name="arrow-left" size={24} color="#ffffff" />
         </TouchableOpacity>
         <View style={styles.headerInfo}>
-        <Text style={styles.tituloHeader}>Suporte Örtöö</Text>
+        <Text style={styles.tituloHeader}>Suporte Mech</Text>
         <View style={styles.onlineBadge}>
         <View style={styles.bolinhaVerde} />
         <Text style={styles.subtituloHeader}>Triagem e atendimento online</Text>
@@ -208,9 +209,6 @@ export default function SuporteScreen() {
         </View>
 
         {/* Campo de Entrada e Botão Enviar */}
-        <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
         <View style={styles.inputContainer}>
         <TextInput
         style={styles.input}

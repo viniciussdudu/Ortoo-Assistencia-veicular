@@ -1,4 +1,4 @@
-# Front-end ÖRTÖÖ
+# Front-end Mech: Assistência veicular
 
 Aplicativo mobile e web construído com Expo SDK 54, React Native e Expo Router.
 

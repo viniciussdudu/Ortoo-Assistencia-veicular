@@ -6,6 +6,7 @@
     "start": "node src/index.js",
     "server": "node src/index.js",
     "dev": "nodemon src/index.js",
+    "test": "node --test",
     "db:import": "node scripts/import-database.js"
   },
   "dependencies": {

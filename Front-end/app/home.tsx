@@ -3,6 +3,8 @@ import { Stack, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
+  KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
@@ -83,17 +85,22 @@ export default function Home() {
     <SafeAreaView style={styles.tela}>
       <Stack.Screen options={{ headerShown: false }} />
 
+      <KeyboardAvoidingView style={styles.keyboardContainer} behavior="padding">
       <ScrollView
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
       >
         <View style={styles.conteudo}>
           {/* CABEÇALHO */}
           <View style={styles.cabecalho}>
-            <View>
-              <Text style={styles.marca}>Örtöö</Text>
-              <Text style={styles.marcaSub}>Assistência veicular</Text>
-            </View>
+            <Image
+              source={require("../assets/images/Logo-Mech-horizontal.png")}
+              style={styles.logoMarca}
+              resizeMode="contain"
+              accessible
+              accessibilityLabel="Mech: Assistência veicular"
+            />
             <View style={styles.acoesCabecalho}>
               <TouchableOpacity
                 style={styles.botaoPerfil}
@@ -235,6 +242,7 @@ export default function Home() {
           )}
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -245,6 +253,7 @@ const criarEstilos = (CORES: Cores) =>
     flex: 1,
     backgroundColor: CORES.fundo,
   },
+  keyboardContainer: { flex: 1 },
   scroll: {
     alignItems: "center",
     paddingVertical: 20,
@@ -261,16 +270,9 @@ const criarEstilos = (CORES: Cores) =>
     alignItems: "center",
     marginBottom: 28,
   },
-  marca: {
-    fontSize: 24,
-    fontWeight: "800",
-    color: CORES.texto,
-    letterSpacing: -0.5,
-  },
-  marcaSub: {
-    fontSize: 12,
-    color: CORES.textoSuave,
-    marginTop: 1,
+  logoMarca: {
+    width: 172,
+    height: 65,
   },
   acoesCabecalho: { flexDirection: "row", gap: 10 },
   botaoPerfil: {
