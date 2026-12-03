@@ -12,44 +12,61 @@ import { Platform, useColorScheme } from "react-native";
 
 // Paletas do app. Todas as telas leem as cores daqui,
 // então para ajustar o visual basta mexer neste arquivo.
+//
+// Identidade Mech: vermelho do mascote sobre neutros grafite,
+// com o creme do logotipo como referência de texto no escuro.
+// Todo par texto/fundo passa no WCAG AA (contraste >= 4.5:1):
+// - primaria + sobrePrimaria (botões): 5.0:1 nos dois temas
+// - destaque (links, ícones) sobre fundo: 4.7:1 no claro, 7.5:1 no escuro
+// - textoSuave sobre fundo: 5.7:1 no claro, 6.5:1 no escuro
+// "marca" é o vermelho exato da logo (#F22520): só para detalhes
+// decorativos, nunca como fundo de texto branco (contraste 4.1:1).
+// Como a marca é vermelha, o erro puxa para o carmim e sempre vem
+// acompanhado de ícone/texto, para não depender só da cor.
 const claro = {
-  fundo: "#F3EBDA",
+  fundo: "#F6F8FA",
   cartao: "#FFFFFF",
-  borda: "#EAE2D2",
-  primaria: "#1F3140",
+  superficie: "#EFF2F5",
+  borda: "#D1D9E0",
+  primaria: "#D72420",
   sobrePrimaria: "#FFFFFF",
-  destaque: "#C85A34",
-  destaqueSuave: "#FBEDE6",
-  texto: "#1F3140",
-  textoSuave: "#7A7266",
-  erro: "#B3261E",
-  erroSuave: "#FBE9E7",
-  sucesso: "#2E7D52",
-  sucessoSuave: "#E6F2EB",
-  atencao: "#B8860B",
-  atencaoSuave: "#FBF3DF",
-  sobreposicao: "rgba(31, 49, 64, 0.45)",
+  destaque: "#D72420",
+  destaqueSuave: "#FDECEA",
+  marca: "#F22520",
+  texto: "#1F2328",
+  textoSuave: "#59636E",
+  erro: "#B3133F",
+  erroSuave: "#FCE8EE",
+  sucesso: "#1A7F37",
+  sucessoSuave: "#DAFBE1",
+  atencao: "#9A6700",
+  atencaoSuave: "#FFF8C5",
+  sobreposicao: "rgba(31, 35, 40, 0.5)",
 };
 
 export type Cores = typeof claro;
 
+// Tema escuro no padrão do GitHub: base grafite-azulada,
+// cartões um tom acima e bordas visíveis sem pesar.
 const escuro: Cores = {
-  fundo: "#0F1A23",
-  cartao: "#1A2834",
-  borda: "#2A3A48",
-  primaria: "#C85A34",
+  fundo: "#0D1117",
+  cartao: "#151B23",
+  superficie: "#212830",
+  borda: "#3D444D",
+  primaria: "#D72420",
   sobrePrimaria: "#FFFFFF",
-  destaque: "#D96C43",
-  destaqueSuave: "rgba(217, 108, 67, 0.16)",
-  texto: "#F3EBDA",
-  textoSuave: "#A39C8F",
-  erro: "#F2867B",
-  erroSuave: "rgba(242, 134, 123, 0.15)",
-  sucesso: "#6BC896",
-  sucessoSuave: "rgba(107, 200, 150, 0.15)",
-  atencao: "#E5B84F",
-  atencaoSuave: "rgba(229, 184, 79, 0.15)",
-  sobreposicao: "rgba(0, 0, 0, 0.7)",
+  destaque: "#FF7B72",
+  destaqueSuave: "rgba(255, 123, 114, 0.15)",
+  marca: "#F22520",
+  texto: "#F0F6FC",
+  textoSuave: "#9198A1",
+  erro: "#FF8CAB",
+  erroSuave: "rgba(255, 140, 171, 0.15)",
+  sucesso: "#3FB950",
+  sucessoSuave: "rgba(63, 185, 80, 0.15)",
+  atencao: "#D29922",
+  atencaoSuave: "rgba(210, 153, 34, 0.15)",
+  sobreposicao: "rgba(1, 4, 9, 0.7)",
 };
 
 export const PALETAS = { claro, escuro };

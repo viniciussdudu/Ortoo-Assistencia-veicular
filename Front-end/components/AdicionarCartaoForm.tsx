@@ -28,7 +28,7 @@ export default function AdicionarCartaoForm() {
 
 const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
-  tela: { flex: 1, backgroundColor: CORES.fundo },
+  tela: { flex: 1, backgroundColor: "transparent" },
   conteudo: {
     flex: 1,
     alignItems: "center",

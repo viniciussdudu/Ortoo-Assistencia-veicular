@@ -277,7 +277,7 @@ export default function PerfilVeiculo() {
             <MaterialCommunityIcons
               name="chevron-left"
               size={26}
-              color={CORES.primaria}
+              color={CORES.destaque}
             />
           </TouchableOpacity>
           <Text style={styles.topoTitulo}>Meu veículo</Text>
@@ -494,9 +494,9 @@ export default function PerfilVeiculo() {
 }
 
 const sombra = Platform.select({
-  web: { boxShadow: "0 1px 3px rgba(31,49,64,0.08)" },
+  web: { boxShadow: "0 1px 3px rgba(31,35,40,0.08)" },
   default: {
-    shadowColor: "#1F3140",
+    shadowColor: "#1F2328",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
     shadowRadius: 3,
@@ -506,12 +506,12 @@ const sombra = Platform.select({
 
 const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
-  tela: { flex: 1, backgroundColor: CORES.fundo },
+  tela: { flex: 1, backgroundColor: "transparent" },
   scroll: { alignItems: "center", paddingVertical: 28 },
   conteudo: { width: "100%", maxWidth: 520, paddingHorizontal: 20 },
   centro: {
     flex: 1,
-    backgroundColor: CORES.fundo,
+    backgroundColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
     padding: 32,
@@ -525,7 +525,7 @@ const criarEstilos = (CORES: Cores) =>
     marginBottom: 20,
   },
   voltar: { width: 32 },
-  topoTitulo: { fontSize: 16, fontWeight: "700", color: CORES.primaria },
+  topoTitulo: { fontSize: 16, fontWeight: "700", color: CORES.destaque },
 
   cartaoVeiculo: {
     backgroundColor: CORES.cartao,
@@ -557,7 +557,7 @@ const criarEstilos = (CORES: Cores) =>
   placaTexto: {
     fontSize: 15,
     fontWeight: "700",
-    color: CORES.primaria,
+    color: CORES.destaque,
     letterSpacing: 2,
   },
 
@@ -582,7 +582,7 @@ const criarEstilos = (CORES: Cores) =>
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: CORES.destaque,
+    backgroundColor: CORES.primaria,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -710,7 +710,7 @@ const criarEstilos = (CORES: Cores) =>
   },
   botaoAjuda: {
     marginTop: 4,
-    backgroundColor: CORES.destaque,
+    backgroundColor: CORES.primaria,
     borderRadius: 10,
     paddingVertical: 11,
     alignItems: "center",
@@ -725,7 +725,7 @@ const criarEstilos = (CORES: Cores) =>
     lineHeight: 20,
   },
   botaoPrimario: {
-    backgroundColor: CORES.destaque,
+    backgroundColor: CORES.primaria,
     borderRadius: 10,
     paddingVertical: 12,
     paddingHorizontal: 24,

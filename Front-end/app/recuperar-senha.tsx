@@ -134,13 +134,13 @@ export default function RecuperarSenha() {
 
 const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
-  tela: { flex: 1, backgroundColor: CORES.fundo },
+  tela: { flex: 1, backgroundColor: "transparent" },
   container: {
     flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
-    backgroundColor: CORES.fundo,
+    backgroundColor: "transparent",
   },
   formCard: {
     width: "100%",

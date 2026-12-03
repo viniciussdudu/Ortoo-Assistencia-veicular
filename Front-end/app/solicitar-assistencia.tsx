@@ -210,7 +210,7 @@ export default function SolicitarAssistencia() {
 
 const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
-  keyboardContainer: { flex: 1, backgroundColor: CORES.fundo },
+  keyboardContainer: { flex: 1, backgroundColor: "transparent" },
   container: { padding: 24, gap: 16 },
   acao: { color: CORES.destaque, fontWeight: "700", paddingVertical: 8 },
   titulo: { fontSize: 24, fontWeight: "700", color: CORES.texto },
@@ -223,7 +223,7 @@ const criarEstilos = (CORES: Cores) =>
     borderWidth: 1,
     borderColor: CORES.borda, backgroundColor: CORES.cartao,
   },
-  chipAtivo: { backgroundColor: CORES.destaque, borderColor: CORES.destaque },
+  chipAtivo: { backgroundColor: CORES.primaria, borderColor: CORES.primaria },
   chipTexto: { color: CORES.texto, fontWeight: "500" },
   chipTextoAtivo: { color: CORES.sobrePrimaria },
   campo: {
@@ -240,7 +240,7 @@ const criarEstilos = (CORES: Cores) =>
   localTexto: { color: CORES.texto, fontSize: 13 },
   localErro: { color: CORES.erro, fontSize: 13 },
   botao: {
-    backgroundColor: CORES.destaque,
+    backgroundColor: CORES.primaria,
     paddingVertical: 16,
     borderRadius: 10,
     alignItems: "center",

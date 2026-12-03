@@ -483,10 +483,10 @@ async function processarPagamento(metodo: "PIX" | "DINHEIRO" | "CARTAO" = "PIX")
 
 const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
-  container: { flex: 1, backgroundColor: CORES.fundo },
+  container: { flex: 1, backgroundColor: "transparent" },
   carregandoContainer: {
     flex: 1,
-    backgroundColor: CORES.fundo,
+    backgroundColor: "transparent",
     justifyContent: "center",
     alignItems: "center",
   },

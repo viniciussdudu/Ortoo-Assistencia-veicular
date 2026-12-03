@@ -109,7 +109,7 @@ export default function CadastrarVeiculo() {
             <MaterialCommunityIcons
               name="chevron-left"
               size={26}
-              color={CORES.primaria}
+              color={CORES.destaque}
             />
           </TouchableOpacity>
           <Text style={styles.topoTitulo}>Cadastrar veículo</Text>
@@ -231,9 +231,9 @@ export default function CadastrarVeiculo() {
 }
 
 const sombra = Platform.select({
-  web: { boxShadow: "0 1px 3px rgba(31,49,64,0.08)" },
+  web: { boxShadow: "0 1px 3px rgba(31,35,40,0.08)" },
   default: {
-    shadowColor: "#1F3140",
+    shadowColor: "#1F2328",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
     shadowRadius: 3,
@@ -243,7 +243,7 @@ const sombra = Platform.select({
 
 const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
-  tela: { flex: 1, backgroundColor: CORES.fundo },
+  tela: { flex: 1, backgroundColor: "transparent" },
   scroll: { alignItems: "center", paddingVertical: 28 },
   conteudo: { width: "100%", maxWidth: 520, paddingHorizontal: 20 },
 
@@ -254,7 +254,7 @@ const criarEstilos = (CORES: Cores) =>
     marginBottom: 24,
   },
   voltar: { width: 32 },
-  topoTitulo: { fontSize: 16, fontWeight: "700", color: CORES.primaria },
+  topoTitulo: { fontSize: 16, fontWeight: "700", color: CORES.destaque },
 
   rotulo: {
     fontSize: 13,
@@ -291,7 +291,7 @@ const criarEstilos = (CORES: Cores) =>
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
-  tipoAtivo: { backgroundColor: CORES.destaque, borderColor: CORES.destaque },
+  tipoAtivo: { backgroundColor: CORES.primaria, borderColor: CORES.primaria },
   tipoTexto: { fontSize: 13.5, fontWeight: "500", color: CORES.texto },
   tipoTextoAtivo: { color: CORES.sobrePrimaria },
 
@@ -310,7 +310,7 @@ const criarEstilos = (CORES: Cores) =>
   },
 
   botao: {
-    backgroundColor: CORES.destaque,
+    backgroundColor: CORES.primaria,
     borderRadius: 12,
     paddingVertical: 15,
     alignItems: "center",

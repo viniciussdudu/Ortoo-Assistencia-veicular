@@ -440,7 +440,7 @@ export default function Cadastro() {
 
 export const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
-  container: { flex: 1, backgroundColor: CORES.fundo },
+  container: { flex: 1, backgroundColor: "transparent" },
   scrollContent: {
     flexGrow: 1,
     justifyContent: "center",

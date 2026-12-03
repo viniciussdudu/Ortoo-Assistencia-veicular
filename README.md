@@ -9,7 +9,10 @@
 # Mech: Assistência veicular
 
 <div align="center">
-  <img src="Front-end/assets/images/Logo-Mech-old.jpeg" alt="Logo Mech" width="250" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Front-end/assets/images/marca/mech-completa.png" />
+    <img src="Front-end/assets/images/marca/mech-completa-claro.png" alt="Logo Mech" width="280" />
+  </picture>
   <p><strong>Mobilidade, segurança e resposta rápida na palma da sua mão.</strong></p>
 </div>
 

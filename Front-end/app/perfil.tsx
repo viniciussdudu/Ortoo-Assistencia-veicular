@@ -545,7 +545,7 @@ const OPCOES_TEMA: {
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: CORES.fundo,
+      backgroundColor: "transparent",
     },
     center: {
       justifyContent: "center",

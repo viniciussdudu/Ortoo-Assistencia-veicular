@@ -5,7 +5,7 @@
     "slug": "Ortoo",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/Logo-Mech-icon.png",
+    "icon": "./assets/images/marca/mech-icone.png",
     "scheme": "ortoo",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -15,8 +15,8 @@
     "android": {
       "package": "com.suaresexpo.ortoo",
       "adaptiveIcon": {
-        "backgroundColor": "#0B2644",
-        "foregroundImage": "./assets/images/Logo-Mech-icon.png"
+        "backgroundColor": "#0D1117",
+        "foregroundImage": "./assets/images/marca/mech-icone-adaptativo.png"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
@@ -27,7 +27,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/Logo-Mech-icon.png"
+      "favicon": "./assets/images/marca/mech-favicon.png"
     },
     "plugins": [
       [
@@ -42,12 +42,13 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/Logo-Mech-horizontal.png",
-          "imageWidth": 280,
+          "image": "./assets/images/marca/mech-completa-claro.png",
+          "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#0B2644",
+          "backgroundColor": "#F6F8FA",
           "dark": {
-            "backgroundColor": "#0B2644"
+            "image": "./assets/images/marca/mech-completa.png",
+            "backgroundColor": "#0D1117"
           }
         }
       ],
