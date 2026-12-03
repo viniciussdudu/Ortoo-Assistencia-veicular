@@ -21,8 +21,8 @@ import {
     atualizarQuilometragem,
     listarVeiculos,
     obterVeiculo,
-} from "../src/services/api";
-import { Cores, useEstilos, useTema } from "../src/tema";
+} from "../../src/services/api";
+import { Cores, useEstilos, useTema } from "../../src/tema";
 
 // TODO: trocar pelo id do usuario logado quando houver sessao real.
 const CLIENTE_ID = 1;
@@ -263,7 +263,7 @@ export default function PerfilVeiculo() {
   );
 
   return (
-    <SafeAreaView style={styles.tela}>
+    <SafeAreaView style={styles.tela} edges={["top", "left", "right"]}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
     <ScrollView
       contentContainerStyle={styles.scroll}
@@ -272,16 +272,12 @@ export default function PerfilVeiculo() {
     >
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.conteudo}>
+        {/* Agora é uma aba: título de seção no lugar do botão voltar */}
         <View style={styles.topo}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.voltar}>
-            <MaterialCommunityIcons
-              name="chevron-left"
-              size={26}
-              color={CORES.destaque}
-            />
-          </TouchableOpacity>
           <Text style={styles.topoTitulo}>Meu veículo</Text>
-          <View style={styles.voltar} />
+          <Text style={styles.topoSubtitulo}>
+            Manutenções, histórico e orientações de emergência.
+          </Text>
         </View>
 
         <View style={styles.cartaoVeiculo}>
@@ -518,14 +514,19 @@ const criarEstilos = (CORES: Cores) =>
     gap: 10,
   },
 
-  topo: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 20,
+  topo: { marginBottom: 20 },
+  topoTitulo: {
+    fontSize: 28,
+    fontWeight: "800",
+    color: CORES.texto,
+    letterSpacing: -0.5,
   },
-  voltar: { width: 32 },
-  topoTitulo: { fontSize: 16, fontWeight: "700", color: CORES.destaque },
+  topoSubtitulo: {
+    fontSize: 14,
+    color: CORES.textoSuave,
+    lineHeight: 20,
+    marginTop: 6,
+  },
 
   cartaoVeiculo: {
     backgroundColor: CORES.cartao,

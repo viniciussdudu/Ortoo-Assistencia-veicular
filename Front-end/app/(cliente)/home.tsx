@@ -16,22 +16,10 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { ApiError, Categoria, listarCategorias } from "../src/services/api";
-import { Cores, useEstilos, useTema } from "../src/tema";
+import { ApiError, Categoria, listarCategorias } from "../../src/services/api";
+import { iconeDaCategoria } from "../../src/icones-categorias";
+import { Cores, useEstilos, useTema } from "../../src/tema";
 
-
-const ICONES: Record<string, keyof typeof MaterialCommunityIcons.glyphMap> = {
-  "pane seca": "gas-station",
-  bateria: "car-battery",
-  pneu: "car-tire-alert",
-  chaveiro: "key-variant",
-  reboque: "tow-truck",
-  "mecanica leve": "wrench",
-};
-
-function iconeDe(nome: string) {
-  return ICONES[nome.trim().toLowerCase()] ?? "car-wrench";
-}
 
 export default function Home() {
   const { cores: CORES, escuro } = useTema();
@@ -83,7 +71,7 @@ export default function Home() {
   }
 
   return (
-    <SafeAreaView style={styles.tela}>
+    <SafeAreaView style={styles.tela} edges={["top", "left", "right"]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <KeyboardAvoidingView style={styles.keyboardContainer} behavior="padding">
@@ -102,15 +90,15 @@ export default function Home() {
               accessibilityLabel="Mech: Assistência veicular"
             >
               <Image
-                source={require("../assets/images/marca/mech-mascote.png")}
+                source={require("../../assets/images/marca/mech-mascote.png")}
                 style={styles.logoMascote}
                 resizeMode="contain"
               />
               <Image
                 source={
                   escuro
-                    ? require("../assets/images/marca/mech-nome.png")
-                    : require("../assets/images/marca/mech-nome-claro.png")
+                    ? require("../../assets/images/marca/mech-nome.png")
+                    : require("../../assets/images/marca/mech-nome-claro.png")
                 }
                 style={styles.logoNome}
                 resizeMode="contain"
@@ -241,7 +229,7 @@ export default function Home() {
                 >
                   <View style={styles.cartaoIcone}>
                     <MaterialCommunityIcons
-                      name={iconeDe(categoria.nome)}
+                      name={iconeDaCategoria(categoria.nome)}
                       size={22}
                       color={CORES.destaque}
                     />

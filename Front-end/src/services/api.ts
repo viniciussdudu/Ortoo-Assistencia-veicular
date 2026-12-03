@@ -229,6 +229,8 @@ export type Prestador = {
   id: number;
   usuario_id: number;
   nome?: string;
+  foto_url?: string | null;
+  tipo_usuario?: Exclude<UserType, "CLIENTE">;
   nome_fantasia?: string | null;
   descricao_empresa?: string | null;
   raio_atendimento_km: number;

@@ -52,7 +52,8 @@ export default function SolicitarAssistencia() {
   const { cores: CORES } = useTema();
   const styles = useEstilos(criarEstilos);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
-  const params = useLocalSearchParams<{ categoriaId?: string }>();
+  // prestadorId vem da tela Buscar, quando o cliente já escolheu quem chamar.
+  const params = useLocalSearchParams<{ categoriaId?: string; prestadorId?: string }>();
   const [categoriaId, setCategoriaId] = useState<number | null>(
     params.categoriaId ? Number(params.categoriaId) : null,
   );
@@ -122,7 +123,10 @@ export default function SolicitarAssistencia() {
       // O atendimento é criado após o cliente escolher o prestador no mapa.
       router.push({
         pathname: "/mapa",
-        params: { categoria_id: categoriaId },
+        params: {
+          categoria_id: categoriaId,
+          ...(params.prestadorId ? { prestador_id: params.prestadorId } : {}),
+        },
       });
     } catch (erro) {
       ShowAlert("Erro", erro instanceof ApiError ? erro.message : "Não foi possível abrir o mapa.");

@@ -84,7 +84,9 @@ export default function CadastrarVeiculo() {
         cor: cor.trim() || undefined,
         km_atual: km ? Number(km.replace(/\D/g, "")) : 0,
       });
-      router.replace({ pathname: "/veiculo", params: { id: String(veiculo.id) } });
+      // Volta para a aba "Meu veículo" (que já está na pilha) em vez de
+      // empilhar outra cópia das abas por cima.
+      router.dismissTo({ pathname: "/veiculo", params: { id: String(veiculo.id) } });
     } catch (e) {
       setErro(
         e instanceof ApiError ? e.message : "Não foi possível salvar o veículo.",

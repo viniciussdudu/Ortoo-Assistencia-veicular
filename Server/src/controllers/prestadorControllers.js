@@ -5,7 +5,7 @@ async function listarPrestadores(req, res) {
 
   try {
     let sql = `
-      SELECT p.id AS prestador_id, p.usuario_id, u.nome, u.foto_url,
+      SELECT p.id AS prestador_id, p.usuario_id, u.nome, u.foto_url, u.tipo_usuario,
              p.nome_fantasia, p.descricao_empresa, p.disponivel,
              p.raio_atendimento_km, p.latitude_atual, p.longitude_atual
         FROM perfis_prestadores p
@@ -56,6 +56,8 @@ async function listarPrestadores(req, res) {
       nome: p.nome_fantasia || p.nome,
       nome_fantasia: p.nome_fantasia,
       foto_url: p.foto_url,
+      // EMPRESA = oficina/empresa física; PRESTADOR_AUTONOMO = mecânico autônomo
+      tipo_usuario: p.tipo_usuario,
       descricao_empresa: p.descricao_empresa,
       disponivel: !!p.disponivel,
       raio_atendimento_km: p.raio_atendimento_km,
