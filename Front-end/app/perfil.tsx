@@ -179,8 +179,13 @@ const OPCOES_TEMA: {
         <Text style={styles.textoErro}>
         Não foi possível carregar os dados do perfil.
         </Text>
-        <TouchableOpacity style={styles.botaoAcao} onPress={fetchPerfil}>
-        <Text style={styles.botaoAcaoTexto}>Tentar novamente</Text>
+        <TouchableOpacity style={styles.botaoErroPrimario} onPress={fetchPerfil} activeOpacity={0.85}>
+        <Text style={styles.botaoErroPrimarioTexto}>Tentar novamente</Text>
+        </TouchableOpacity>
+        {/* Na web a sessão fica só na memória: depois de recarregar a
+            página, o único caminho é entrar de novo. */}
+        <TouchableOpacity style={styles.botaoErroSecundario} onPress={() => router.replace("/")} activeOpacity={0.7}>
+        <Text style={styles.botaoErroSecundarioTexto}>Entrar novamente</Text>
         </TouchableOpacity>
         </View>
       );
@@ -768,6 +773,27 @@ const OPCOES_TEMA: {
       fontWeight: "700",
       fontSize: 13,
     },
+    // Botões do estado de erro: largura própria, sem o flex: 1 do
+    // botaoAcao (que é feito para ficar lado a lado e aqui esticava
+    // o botão na altura da tela toda).
+    botaoErroPrimario: {
+      minWidth: 220,
+      height: 48,
+      borderRadius: 12,
+      backgroundColor: CORES.primaria,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 24,
+    },
+    botaoErroPrimarioTexto: { color: CORES.sobrePrimaria, fontSize: 15, fontWeight: "700" },
+    botaoErroSecundario: {
+      minWidth: 220,
+      height: 48,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 8,
+    },
+    botaoErroSecundarioTexto: { color: CORES.destaque, fontSize: 15, fontWeight: "700" },
     textoErro: {
       fontSize: 15,
       color: CORES.textoSuave,
