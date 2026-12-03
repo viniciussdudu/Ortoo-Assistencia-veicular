@@ -17,6 +17,7 @@
 
 O **Mech: Assistência veicular** é uma plataforma de assistência sob demanda que conecta, por meio da geolocalização em tempo real, motoristas em situações de emergência a prestadores de serviços automotivos próximos, sem mensalidades ou contratos engessados.
 
+[Apresentação](Docs/Apresentação-Mech.pdf)
 ## Executar o projeto
 
 Consulte o [guia para executar o projeto](Docs/Como_Executar.md).
