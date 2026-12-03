@@ -1,6 +1,6 @@
 
   import { MaterialCommunityIcons } from "@expo/vector-icons";
-  import { Stack, useRouter } from "expo-router";
+  import { Stack, useRouter, useSegments } from "expo-router";
   import React, { useEffect, useState } from "react";
   import {
     ActivityIndicator,
@@ -43,6 +43,10 @@ const OPCOES_TEMA: {
   const { cores: CORES, preferencia, definirPreferencia } = useTema();
   const styles = useEstilos(criarEstilos);
     const router = useRouter();
+    // Esta tela também é a aba "Perfil" do prestador (app/(prestador)/conta.tsx).
+    // Como aba, não tem "Voltar": a navegação é pela barra de baixo.
+    const segmentos = useSegments();
+    const emAba = (segmentos as string[])[0] === "(prestador)";
 
     const [loading, setLoading] = useState(true);
     const [saindo, setSaindo] = useState(false);
@@ -192,6 +196,10 @@ const OPCOES_TEMA: {
     }
 
     const isPrestador = usuario.tipo_usuario !== "CLIENTE";
+    // Prestador aparece pelo nome fantasia (o mesmo do painel e da busca);
+    // o nome da pessoa vira "Responsável".
+    const fantasiaExibida = isPrestador ? usuario.prestador?.nome_fantasia?.trim() : "";
+    const nomeExibido = fantasiaExibida || usuario.nome;
 
     return (
       <SafeAreaView style={styles.container}>
@@ -201,7 +209,10 @@ const OPCOES_TEMA: {
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
       >
-      {/* CABEÇALHO / VOLTAR */}
+      {/* CABEÇALHO / VOLTAR (só quando aberta por cima de outra tela) */}
+      {emAba ? (
+        <Text style={styles.tituloAba}>Perfil</Text>
+      ) : (
       <TouchableOpacity
       style={styles.botaoVoltar}
       onPress={() => router.back()}
@@ -209,12 +220,16 @@ const OPCOES_TEMA: {
       <MaterialCommunityIcons name="arrow-left" size={20} color={CORES.texto} />
       <Text style={styles.voltarTexto}>Voltar</Text>
       </TouchableOpacity>
+      )}
 
       {/* HEADER PERFIL */}
       <View style={styles.header}>
-        <FotoPerfil nome={usuario.nome} foto={usuario.foto_url} onChange={(foto_url) => setUsuario((atual) => atual && { ...atual, foto_url })} />
+        <FotoPerfil nome={nomeExibido} foto={usuario.foto_url} onChange={(foto_url) => setUsuario((atual) => atual && { ...atual, foto_url })} />
 
-        <Text style={styles.nome}>{usuario.nome}</Text>
+        <Text style={styles.nome}>{nomeExibido}</Text>
+        {fantasiaExibida && fantasiaExibida !== usuario.nome ? (
+          <Text style={styles.infoTexto}>Responsável: {usuario.nome}</Text>
+        ) : null}
         <Text style={styles.infoTexto}>{usuario.email}</Text>
         {usuario.telefone ? (
           <Text style={styles.infoTexto}>{usuario.telefone}</Text>
@@ -348,7 +363,8 @@ const OPCOES_TEMA: {
             </TouchableOpacity>
           </View>
 
-          {/* FORMAS DE PAGAMENTO */}
+          {/* FORMAS DE PAGAMENTO: só para cliente (o prestador recebe, não paga) */}
+          {!isPrestador && (
           <View style={styles.secaoContainer}>
           <Text style={styles.secaoTitulo}>Formas de Pagamento</Text>
           <TouchableOpacity
@@ -371,6 +387,7 @@ const OPCOES_TEMA: {
           />
           </TouchableOpacity>
           </View>
+          )}
 
           {/* APARÊNCIA */}
           <View style={styles.secaoContainer}>
@@ -772,6 +789,13 @@ const OPCOES_TEMA: {
       color: CORES.erro,
       fontWeight: "700",
       fontSize: 13,
+    },
+    tituloAba: {
+      fontSize: 28,
+      fontWeight: "800",
+      color: CORES.texto,
+      letterSpacing: -0.5,
+      marginBottom: 12,
     },
     // Botões do estado de erro: largura própria, sem o flex: 1 do
     // botaoAcao (que é feito para ficar lado a lado e aqui esticava

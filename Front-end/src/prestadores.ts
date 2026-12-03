@@ -18,19 +18,40 @@ export function nomeDoPrestador(prestador: Prestador) {
 }
 
 // Distância em linha reta (fórmula de Haversine), em km.
-export function distanciaKm(de: Coordenadas, prestador: Prestador): number | null {
-  const lat = Number(prestador.latitude_atual);
-  const lng = Number(prestador.longitude_atual);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) {
-    return null;
-  }
+// Aceita coordenadas como número ou texto (o MySQL devolve DECIMAL como texto).
+export function distanciaEntre(
+  de: { latitude: number | string | null | undefined; longitude: number | string | null | undefined },
+  ate: { latitude: number | string | null | undefined; longitude: number | string | null | undefined },
+): number | null {
+  const [lat1, lng1, lat2, lng2] = [de.latitude, de.longitude, ate.latitude, ate.longitude].map(Number);
+  const validas = [lat1, lng1, lat2, lng2].every(Number.isFinite);
+  if (!validas || (lat1 === 0 && lng1 === 0) || (lat2 === 0 && lng2 === 0)) return null;
   const rad = (graus: number) => (graus * Math.PI) / 180;
-  const dLat = rad(lat - de.latitude);
-  const dLng = rad(lng - de.longitude);
+  const dLat = rad(lat2 - lat1);
+  const dLng = rad(lng2 - lng1);
   const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(rad(de.latitude)) * Math.cos(rad(lat)) * Math.sin(dLng / 2) ** 2;
+    Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function distanciaKm(de: Coordenadas, prestador: Prestador): number | null {
+  return distanciaEntre(de, {
+    latitude: prestador.latitude_atual,
+    longitude: prestador.longitude_atual,
+  });
+}
+
+// "agora", "há 5 min", "há 2 h", "há 3 dias"
+export function tempoDesde(data: string | null | undefined) {
+  const instante = data ? new Date(data).getTime() : NaN;
+  if (!Number.isFinite(instante)) return "";
+  const minutos = Math.max(0, Math.round((Date.now() - instante) / 60000));
+  if (minutos < 1) return "agora";
+  if (minutos < 60) return `há ${minutos} min`;
+  const horas = Math.round(minutos / 60);
+  if (horas < 24) return `há ${horas} h`;
+  const dias = Math.round(horas / 24);
+  return `há ${dias} ${dias === 1 ? "dia" : "dias"}`;
 }
 
 export function formatarDistancia(km: number) {

@@ -29,7 +29,10 @@ export default function DetalhePrestador() {
   const { cores: CORES } = useTema();
   const styles = useEstilos(criarEstilos);
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // previa=1: o próprio prestador vendo o perfil como o cliente vê
+  // (vem da aba Serviços); some com os botões de solicitar.
+  const { id, previa } = useLocalSearchParams<{ id: string; previa?: string }>();
+  const ehPrevia = previa === "1";
 
   const [prestador, setPrestador] = useState<Prestador | null>(null);
   const [local, setLocal] = useState<Coordenadas | null>(null);
@@ -104,6 +107,15 @@ export default function DetalhePrestador() {
             </View>
           ) : (
             <>
+              {ehPrevia && (
+                <View style={styles.previa}>
+                  <MaterialCommunityIcons name="eye-outline" size={18} color={CORES.destaque} />
+                  <Text style={styles.previaTexto}>
+                    Prévia: é assim que os clientes veem o seu perfil na busca.
+                  </Text>
+                </View>
+              )}
+
               {/* Identificação */}
               <View style={styles.hero}>
                 <AvatarPrestador prestador={prestador} tamanho={84} cores={CORES} />
@@ -176,7 +188,7 @@ export default function DetalhePrestador() {
               ) : null}
 
               <Text style={styles.secao}>Serviços e preços</Text>
-              {!prestador.disponivel && (
+              {!prestador.disponivel && !ehPrevia && (
                 <View style={styles.aviso}>
                   <MaterialCommunityIcons name="clock-outline" size={18} color={CORES.atencao} />
                   <Text style={styles.avisoTexto}>
@@ -207,6 +219,7 @@ export default function DetalhePrestador() {
                           a partir de {formatarPreco(s.preco_base)}
                         </Text>
                       </View>
+                      {!ehPrevia && (
                       <Pressable
                         style={({ pressed }) => [
                           styles.botaoSolicitar,
@@ -228,6 +241,7 @@ export default function DetalhePrestador() {
                           Solicitar
                         </Text>
                       </Pressable>
+                      )}
                     </View>
                   ))}
                 </View>
@@ -376,6 +390,16 @@ const criarEstilos = (CORES: Cores) =>
     botaoSolicitarTexto: { color: CORES.sobrePrimaria, fontWeight: "700", fontSize: 14 },
     botaoSolicitarTextoDesativado: { color: CORES.textoSuave },
 
+    previa: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: CORES.destaqueSuave,
+      borderRadius: 12,
+      padding: 12,
+      marginBottom: 16,
+    },
+    previaTexto: { flex: 1, fontSize: 13, color: CORES.texto, lineHeight: 18 },
     rodape: {
       fontSize: 12,
       color: CORES.textoSuave,
