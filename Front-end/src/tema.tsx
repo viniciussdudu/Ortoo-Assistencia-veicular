@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import {
   createContext,
@@ -81,14 +82,22 @@ type ValorTema = {
 };
 
 const CHAVE = "ortoo_tema";
-// SecureStore não existe na web; lá a escolha vale só até recarregar a página.
+// SecureStore não existe na web; lá a escolha fica no localStorage (AsyncStorage).
 const usaSecureStore = Platform.OS !== "web";
+const lerPreferencia = () =>
+  usaSecureStore ? SecureStore.getItemAsync(CHAVE) : AsyncStorage.getItem(CHAVE);
+const gravarPreferencia = (p: PreferenciaTema) =>
+  usaSecureStore ? SecureStore.setItemAsync(CHAVE, p) : AsyncStorage.setItem(CHAVE, p);
+
+// Primeira abertura (nada salvo ainda): o app já abre no tema escuro.
+// A pessoa troca em Perfil > Configurações > Aparência.
+const PREFERENCIA_PADRAO: PreferenciaTema = "escuro";
 
 const TemaContexto = createContext<ValorTema | null>(null);
 
 export function TemaProvider({ children }: { children: ReactNode }) {
   const esquemaReal = useColorScheme();
-  const [preferencia, setPreferencia] = useState<PreferenciaTema>("sistema");
+  const [preferencia, setPreferencia] = useState<PreferenciaTema>(PREFERENCIA_PADRAO);
 
   // Na web a página vem pré-renderizada no tema claro; só depois de hidratar
   // dá para aplicar o esquema do navegador sem quebrar os estilos.
@@ -97,8 +106,7 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   const esquemaSistema = hidratado ? esquemaReal : "light";
 
   useEffect(() => {
-    if (!usaSecureStore) return;
-    SecureStore.getItemAsync(CHAVE)
+    lerPreferencia()
       .then((salvo) => {
         if (salvo === "claro" || salvo === "escuro" || salvo === "sistema") {
           setPreferencia(salvo);
@@ -109,7 +117,7 @@ export function TemaProvider({ children }: { children: ReactNode }) {
 
   const definirPreferencia = useCallback((p: PreferenciaTema) => {
     setPreferencia(p);
-    if (usaSecureStore) SecureStore.setItemAsync(CHAVE, p).catch(() => {});
+    gravarPreferencia(p).catch(() => {});
   }, []);
 
   const valor = useMemo<ValorTema>(() => {

@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -15,6 +15,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import AvatarPrestador from "../../components/AvatarPrestador";
+import { lerHistoricoBusca, limparHistoricoBusca, registrarBusca } from "../../src/dados-locais";
 import { formatarPreco, iconeDaCategoria } from "../../src/icones-categorias";
 import {
   Coordenadas,
@@ -33,6 +34,7 @@ import {
   Prestador,
 } from "../../src/services/api";
 import { Cores, useEstilos, useTema } from "../../src/tema";
+import { useUsuario } from "../../src/useUsuario";
 
 type FiltroTipo = "todos" | "oficinas" | "mecanicos";
 
@@ -60,6 +62,28 @@ export default function Busca() {
   const [tipo, setTipo] = useState<FiltroTipo>("todos");
   const [categoriaId, setCategoriaId] = useState<number | null>(null);
   const [soDisponiveis, setSoDisponiveis] = useState(false);
+
+  // Buscas recentes (ficam no aparelho; dá para desligar em Segurança e privacidade).
+  const { usuario } = useUsuario();
+  const [historico, setHistorico] = useState<string[]>([]);
+  const usuarioId = usuario?.id;
+  useFocusEffect(
+    useCallback(() => {
+      if (usuarioId) lerHistoricoBusca(usuarioId).then(setHistorico);
+    }, [usuarioId]),
+  );
+
+  async function guardarBusca() {
+    if (!usuarioId || busca.trim().length < 2) return;
+    await registrarBusca(usuarioId, busca);
+    setHistorico(await lerHistoricoBusca(usuarioId));
+  }
+
+  async function apagarHistorico() {
+    if (!usuarioId) return;
+    await limparHistoricoBusca(usuarioId);
+    setHistorico([]);
+  }
 
   const carregar = useCallback(async (puxou = false) => {
     try {
@@ -116,6 +140,7 @@ export default function Busca() {
   }
 
   function abrir(prestador: Prestador) {
+    guardarBusca();
     router.push({ pathname: "/prestador/[id]", params: { id: String(prestador.id) } });
   }
 
@@ -136,6 +161,7 @@ export default function Busca() {
           onChangeText={setBusca}
           autoCapitalize="none"
           returnKeyType="search"
+          onSubmitEditing={guardarBusca}
           accessibilityLabel="Buscar prestador"
         />
         {busca.length > 0 && (
@@ -144,6 +170,31 @@ export default function Busca() {
           </Pressable>
         )}
       </View>
+
+      {busca === "" && historico.length > 0 && (
+        <View style={styles.historico}>
+          <View style={styles.historicoTopo}>
+            <Text style={styles.historicoTitulo}>Buscas recentes</Text>
+            <Pressable onPress={apagarHistorico} hitSlop={8} accessibilityRole="button">
+              <Text style={styles.historicoLimpar}>Limpar</Text>
+            </Pressable>
+          </View>
+          <View style={styles.historicoItens}>
+            {historico.map((termo) => (
+              <Pressable
+                key={termo}
+                style={styles.historicoItem}
+                onPress={() => setBusca(termo)}
+                accessibilityRole="button"
+                accessibilityLabel={`Buscar ${termo} de novo`}
+              >
+                <MaterialCommunityIcons name="history" size={14} color={CORES.textoSuave} />
+                <Text style={styles.historicoTexto}>{termo}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
 
       {/* Tipo de prestador */}
       <View style={styles.segmento} accessibilityRole="tablist">
@@ -436,6 +487,21 @@ const criarEstilos = (CORES: Cores) =>
     },
     buscaInput: { flex: 1, fontSize: 15, color: CORES.texto },
 
+    historico: { marginTop: -4, marginBottom: 14 },
+    historicoTopo: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
+    historicoTitulo: { fontSize: 13, fontWeight: "600", color: CORES.textoSuave },
+    historicoLimpar: { fontSize: 13, fontWeight: "700", color: CORES.destaque },
+    historicoItens: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    historicoItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      paddingHorizontal: 10,
+      height: 30,
+      borderRadius: 15,
+      backgroundColor: CORES.superficie,
+    },
+    historicoTexto: { fontSize: 13, color: CORES.texto },
     segmento: {
       flexDirection: "row",
       backgroundColor: CORES.superficie,

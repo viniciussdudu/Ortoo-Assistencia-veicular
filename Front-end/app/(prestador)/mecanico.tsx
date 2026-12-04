@@ -11,10 +11,12 @@ import {
   StyleSheet,
   Switch,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { codigoConfirmacao, lerPrivacidade } from "../../src/dados-locais";
 import { iconeDaCategoria } from "../../src/icones-categorias";
 import { distanciaEntre, formatarDistancia, tempoDesde } from "../../src/prestadores";
 import {
@@ -54,6 +56,23 @@ export default function Chamados() {
   const [atualizando, setAtualizando] = useState(false);
   const [mudandoDisponibilidade, setMudandoDisponibilidade] = useState(false);
   const [aceitando, setAceitando] = useState<number | null>(null);
+
+  // Conferência do código de confirmação que o cliente informa na chegada.
+  const [conferirCodigo, setConferirCodigo] = useState(true);
+  const [codigos, setCodigos] = useState<Record<number, string>>({});
+  const [conferidos, setConferidos] = useState<Record<number, "ok" | "erro">>({});
+  const usuarioId = usuario?.id;
+  useFocusEffect(
+    useCallback(() => {
+      if (usuarioId) lerPrivacidade(usuarioId).then((p) => setConferirCodigo(p.exigirCodigoConfirmacao));
+    }, [usuarioId]),
+  );
+
+  function conferir(chamado: Solicitacao) {
+    const digitado = (codigos[chamado.id] ?? "").trim();
+    const certo = digitado === codigoConfirmacao(chamado.cliente_id);
+    setConferidos((c) => ({ ...c, [chamado.id]: certo ? "ok" : "erro" }));
+  }
 
   const carregarChamados = useCallback(async () => {
     try {
@@ -316,6 +335,61 @@ export default function Chamados() {
                       ) : null}
                     </View>
 
+                    {!pendente && conferirCodigo && (
+                      <View style={styles.codigo}>
+                        {conferidos[chamado.id] === "ok" ? (
+                          <View style={styles.codigoOk}>
+                            <MaterialCommunityIcons name="shield-check" size={20} color={CORES.sucesso} />
+                            <Text style={[styles.codigoResultado, { color: CORES.sucesso }]}>
+                              Código confere. Pode começar o atendimento.
+                            </Text>
+                          </View>
+                        ) : (
+                          <>
+                            <Text style={styles.codigoRotulo}>Na chegada, peça o código de confirmação do cliente</Text>
+                            <View style={styles.codigoLinha}>
+                              <TextInput
+                                style={styles.codigoInput}
+                                value={codigos[chamado.id] ?? ""}
+                                onChangeText={(t) => {
+                                  setCodigos((c) => ({ ...c, [chamado.id]: t.replace(/\D/g, "").slice(0, 4) }));
+                                  setConferidos((c) => {
+                                    const { [chamado.id]: _, ...resto } = c;
+                                    return resto;
+                                  });
+                                }}
+                                keyboardType="number-pad"
+                                maxLength={4}
+                                placeholder="0000"
+                                placeholderTextColor={CORES.textoSuave}
+                                accessibilityLabel="Código de confirmação do cliente"
+                              />
+                              <Pressable
+                                style={[styles.codigoBotao, (codigos[chamado.id] ?? "").length !== 4 && styles.codigoBotaoDesativado]}
+                                disabled={(codigos[chamado.id] ?? "").length !== 4}
+                                onPress={() => conferir(chamado)}
+                                accessibilityRole="button"
+                              >
+                                <Text
+                                  style={[
+                                    styles.codigoBotaoTexto,
+                                    (codigos[chamado.id] ?? "").length !== 4 && { color: CORES.textoSuave },
+                                  ]}
+                                >
+                                  Conferir
+                                </Text>
+                              </Pressable>
+                            </View>
+                            {conferidos[chamado.id] === "erro" ? (
+                              <Text style={[styles.codigoResultado, { color: CORES.erro }]}>
+                                Código não confere. Confirme com o cliente antes de começar.
+                              </Text>
+                            ) : null}
+                          </>
+                        )}
+                      </View>
+                    )}
+
                     <View style={styles.acoes}>
                       <Pressable
                         style={({ pressed }) => [styles.acaoPrincipal, pressed && { opacity: 0.85 }]}
@@ -526,6 +600,42 @@ const criarEstilos = (CORES: Cores) =>
     linhaInfo: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
     chamadoTexto: { flex: 1, fontSize: 14, color: CORES.texto, lineHeight: 20 },
 
+    codigo: {
+      backgroundColor: CORES.superficie,
+      borderRadius: 12,
+      padding: 12,
+      gap: 8,
+    },
+    codigoRotulo: { fontSize: 13, color: CORES.textoSuave },
+    codigoLinha: { flexDirection: "row", gap: 8 },
+    codigoInput: {
+      flex: 1,
+      // Sem isto, na web o campo usa a largura padrão do <input> e empurra o botão.
+      minWidth: 0,
+      width: "100%",
+      height: 44,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: CORES.borda,
+      backgroundColor: CORES.cartao,
+      paddingHorizontal: 12,
+      fontSize: 20,
+      fontWeight: "800",
+      letterSpacing: 8,
+      color: CORES.texto,
+    },
+    codigoBotao: {
+      height: 44,
+      paddingHorizontal: 16,
+      borderRadius: 10,
+      backgroundColor: CORES.primaria,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    codigoBotaoDesativado: { backgroundColor: CORES.cartao, borderWidth: 1, borderColor: CORES.borda },
+    codigoBotaoTexto: { color: CORES.sobrePrimaria, fontWeight: "700", fontSize: 14 },
+    codigoOk: { flexDirection: "row", alignItems: "center", gap: 8 },
+    codigoResultado: { flex: 1, fontSize: 13, fontWeight: "600" },
     acoes: { flexDirection: "row", gap: 10 },
     acaoPrincipal: {
       flex: 1,
