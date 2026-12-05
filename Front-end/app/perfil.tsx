@@ -1,7 +1,7 @@
 
   import { MaterialCommunityIcons } from "@expo/vector-icons";
-  import { Stack, useRouter } from "expo-router";
-  import React, { useEffect, useState } from "react";
+  import { Stack, useFocusEffect, useRouter, useSegments } from "expo-router";
+  import React, { useCallback, useEffect, useState } from "react";
   import {
     ActivityIndicator,
     Alert,
@@ -25,24 +25,28 @@
     updateUserProfile,
     UserProfile,
   } from "../src/services/api";
-import { Cores, PreferenciaTema, useEstilos, useTema } from "../src/tema";
+import { Cores, useEstilos, useTema } from "../src/tema";
 import { FotoPerfil } from "../components/FotoPerfil";
-
-const OPCOES_TEMA: {
-  valor: PreferenciaTema;
-  rotulo: string;
-  icone: keyof typeof MaterialCommunityIcons.glyphMap;
-}[] = [
-  { valor: "sistema", rotulo: "Sistema", icone: "theme-light-dark" },
-  { valor: "claro", rotulo: "Claro", icone: "white-balance-sunny" },
-  { valor: "escuro", rotulo: "Escuro", icone: "weather-night" },
-];
-
+import { ItemMenu, Secao } from "../components/MenuMech";
+import { useCentral } from "../src/central";
+import { confirmar } from "../src/confirmar";
+import {
+  Endereco,
+  ENDERECO_VAZIO,
+  lerEndereco,
+  lerPesquisa,
+  limparHistoricoBusca,
+  resumoEndereco,
+} from "../src/dados-locais";
 
   export default function Perfil() {
-  const { cores: CORES, preferencia, definirPreferencia } = useTema();
+  const { cores: CORES, preferencia } = useTema();
   const styles = useEstilos(criarEstilos);
     const router = useRouter();
+    // Esta tela também é a aba "Perfil" do prestador (app/(prestador)/conta.tsx).
+    // Como aba, não tem "Voltar": a navegação é pela barra de baixo.
+    const segmentos = useSegments();
+    const emAba = (segmentos as string[])[0] === "(prestador)";
 
     const [loading, setLoading] = useState(true);
     const [saindo, setSaindo] = useState(false);
@@ -62,6 +66,19 @@ const OPCOES_TEMA: {
     const [descricaoEmpresa, setDescricaoEmpresa] = useState("");
     const [raioAtendimento, setRaioAtendimento] = useState("");
     const [disponivel, setDisponivel] = useState(true);
+
+    // Central de conversas e notificações + dados guardados no aparelho.
+    const central = useCentral(usuario);
+    const [endereco, setEndereco] = useState<Endereco>(ENDERECO_VAZIO);
+    const [pesquisaRespondida, setPesquisaRespondida] = useState(false);
+    const usuarioId = usuario?.id;
+    useFocusEffect(
+      useCallback(() => {
+        if (!usuarioId) return;
+        lerEndereco(usuarioId).then(setEndereco);
+        lerPesquisa(usuarioId).then((r) => setPesquisaRespondida(!!r));
+      }, [usuarioId]),
+    );
 
     useEffect(() => {
       fetchPerfil();
@@ -179,24 +196,63 @@ const OPCOES_TEMA: {
         <Text style={styles.textoErro}>
         Não foi possível carregar os dados do perfil.
         </Text>
-        <TouchableOpacity style={styles.botaoAcao} onPress={fetchPerfil}>
-        <Text style={styles.botaoAcaoTexto}>Tentar novamente</Text>
+        <TouchableOpacity style={styles.botaoErroPrimario} onPress={fetchPerfil} activeOpacity={0.85}>
+        <Text style={styles.botaoErroPrimarioTexto}>Tentar novamente</Text>
+        </TouchableOpacity>
+        {/* Na web a sessão fica só na memória: depois de recarregar a
+            página, o único caminho é entrar de novo. */}
+        <TouchableOpacity style={styles.botaoErroSecundario} onPress={() => router.replace("/")} activeOpacity={0.7}>
+        <Text style={styles.botaoErroSecundarioTexto}>Entrar novamente</Text>
         </TouchableOpacity>
         </View>
       );
     }
 
     const isPrestador = usuario.tipo_usuario !== "CLIENTE";
+    // Prestador aparece pelo nome fantasia (o mesmo do painel e da busca);
+    // o nome da pessoa vira "Responsável".
+    const fantasiaExibida = isPrestador ? usuario.prestador?.nome_fantasia?.trim() : "";
+    const nomeExibido = fantasiaExibida || usuario.nome;
+
+    const rotuloTipo =
+      usuario.tipo_usuario === "CLIENTE"
+        ? "Cliente"
+        : usuario.tipo_usuario === "PRESTADOR_AUTONOMO"
+          ? "Mecânico autônomo"
+          : "Oficina / Empresa";
+    const ultimaConversa = central.conversas.find((c) => c.ultimaMensagem);
+    const enderecoResumo = resumoEndereco(endereco);
+
+    async function limparBuscas() {
+      if (!usuario) return;
+      const ok = await confirmar(
+        "Limpar histórico de busca?",
+        "As buscas recentes da aba Buscar serão apagadas deste aparelho.",
+        "Limpar",
+      );
+      if (!ok) return;
+      await limparHistoricoBusca(usuario.id);
+      setAvisoPerfil("Histórico de busca apagado.");
+    }
+
+    async function sair() {
+      const ok = await confirmar("Sair da conta?", "Você vai precisar entrar de novo com e-mail e senha.", "Sair");
+      if (ok) handleLogout();
+    }
 
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={emAba ? ["top", "left", "right"] : undefined}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScrollView
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
       >
-      {/* CABEÇALHO / VOLTAR */}
+      <View style={styles.largura}>
+      {/* CABEÇALHO / VOLTAR (só quando aberta por cima de outra tela) */}
+      {emAba ? (
+        <Text style={styles.tituloAba}>Perfil</Text>
+      ) : (
       <TouchableOpacity
       style={styles.botaoVoltar}
       onPress={() => router.back()}
@@ -204,199 +260,219 @@ const OPCOES_TEMA: {
       <MaterialCommunityIcons name="arrow-left" size={20} color={CORES.texto} />
       <Text style={styles.voltarTexto}>Voltar</Text>
       </TouchableOpacity>
+      )}
 
-      {/* HEADER PERFIL */}
+      {/* IDENTIFICAÇÃO */}
       <View style={styles.header}>
-        <FotoPerfil nome={usuario.nome} foto={usuario.foto_url} onChange={(foto_url) => setUsuario((atual) => atual && { ...atual, foto_url })} />
+        <FotoPerfil nome={nomeExibido} foto={usuario.foto_url} onChange={(foto_url) => setUsuario((atual) => atual && { ...atual, foto_url })} />
 
-        <Text style={styles.nome}>{usuario.nome}</Text>
-        <Text style={styles.infoTexto}>{usuario.email}</Text>
-        {usuario.telefone ? (
-          <Text style={styles.infoTexto}>{usuario.telefone}</Text>
+        <Text style={styles.nome}>{nomeExibido}</Text>
+        {fantasiaExibida && fantasiaExibida !== usuario.nome ? (
+          <Text style={styles.infoTexto}>Responsável: {usuario.nome}</Text>
         ) : null}
-
         <View style={styles.tagPerfil}>
-        <Text style={styles.tagPerfilTexto}>
-        {usuario.tipo_usuario === "CLIENTE"
-          ? "Cliente"
-          : usuario.tipo_usuario === "PRESTADOR_AUTONOMO"
-          ? "Mecânico Autônomo"
-          : "Empresa / Oficina"}
-          </Text>
-          </View>
-
-          <View style={styles.acoesPerfil}>
-          <TouchableOpacity style={styles.botaoAcao} onPress={abrirModalEdicao} activeOpacity={0.8}>
-          <MaterialCommunityIcons
-          name="account-edit-outline"
-          size={18}
-          color={CORES.destaque}
-          />
+          <Text style={styles.tagPerfilTexto}>{rotuloTipo}</Text>
+        </View>
+        <TouchableOpacity style={styles.botaoEditar} onPress={abrirModalEdicao} activeOpacity={0.8}>
+          <MaterialCommunityIcons name="account-edit-outline" size={18} color={CORES.destaque} />
           <Text style={styles.botaoAcaoTexto}>Editar perfil</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-          style={[styles.botaoSair, saindo && styles.botaoSairDesabilitado]}
-          onPress={handleLogout}
-          disabled={saindo}
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          >
-          {saindo ? (
-            <ActivityIndicator color={CORES.erro} size="small" />
-          ) : (
-            <>
-            <MaterialCommunityIcons name="logout" size={18} color={CORES.erro} />
-            <Text style={styles.botaoSairTexto}>Sair da Conta</Text>
-            </>
-          )}
-          </TouchableOpacity>
-          </View>
-          {!!avisoPerfil && <Text accessibilityLiveRegion="polite" style={[styles.infoTexto, { color: CORES.sucesso }]}>{avisoPerfil}</Text>}
-          </View>
+        </TouchableOpacity>
+        {!!avisoPerfil && <Text accessibilityLiveRegion="polite" style={[styles.infoTexto, { color: CORES.sucesso, marginTop: 10 }]}>{avisoPerfil}</Text>}
+      </View>
 
-          {/* DADOS ESPECÍFICOS DO PRESTADOR */}
-          {isPrestador && usuario.prestador && (
-            <View style={styles.secaoContainer}>
-            <Text style={styles.secaoTitulo}>Dados Profissionais</Text>
-            <View style={styles.card}>
-            <View style={styles.linhaDetalhe}>
-            <Text style={styles.rotulo}>Nome Fantasia:</Text>
-            <Text style={styles.valor}>
-            {usuario.prestador.nome_fantasia || "Não informado"}
-            </Text>
-            </View>
+      {/* ATALHOS */}
+      <View style={styles.atalhos}>
+        <Atalho
+          icone="forum-outline"
+          rotulo="Conversas"
+          contador={central.conversasAguardando}
+          onPress={() => router.push("/conversas")}
+          styles={styles}
+          cores={CORES}
+        />
+        <Atalho
+          icone="bell-outline"
+          rotulo="Notificações"
+          contador={central.naoLidas}
+          onPress={() => router.push("/notificacoes")}
+          styles={styles}
+          cores={CORES}
+        />
+        {isPrestador ? (
+          <Atalho
+            icone="wrench-outline"
+            rotulo="Serviços"
+            onPress={() => router.push("/servicos")}
+            styles={styles}
+            cores={CORES}
+          />
+        ) : (
+          <Atalho
+            icone="clipboard-text-clock-outline"
+            rotulo="Atendimentos"
+            onPress={() => router.push("/atendimentos")}
+            styles={styles}
+            cores={CORES}
+          />
+        )}
+      </View>
 
-            <View style={styles.linhaDetalhe}>
-            <Text style={styles.rotulo}>Raio de Atendimento:</Text>
-            <Text style={styles.valor}>
-            {usuario.prestador.raio_atendimento_km} km
-            </Text>
-            </View>
+      {/* DADOS ESPECÍFICOS DO PRESTADOR */}
+      {isPrestador && usuario.prestador && (
+        <Secao titulo="Dados profissionais">
+          <ItemMenu
+            icone="storefront-outline"
+            titulo={usuario.prestador.nome_fantasia || "Nome fantasia não informado"}
+            descricao={usuario.prestador.descricao_empresa || "Sem descrição"}
+            onPress={abrirModalEdicao}
+          />
+          <ItemMenu
+            icone="radius-outline"
+            titulo="Raio de atendimento"
+            valor={`${usuario.prestador.raio_atendimento_km} km`}
+            onPress={abrirModalEdicao}
+          />
+          <ItemMenu
+            icone={usuario.prestador.disponivel ? "access-point" : "power-sleep"}
+            titulo="Status para chamados"
+            valor={usuario.prestador.disponivel ? "Disponível" : "Offline"}
+            ultimo
+          />
+        </Secao>
+      )}
 
-            <View style={styles.linhaDetalhe}>
-            <Text style={styles.rotulo}>Status Chamados:</Text>
-            <Text
-            style={[
-              styles.valor,
-              {
-                color: usuario.prestador.disponivel
-                ? CORES.sucesso
-                : CORES.erro,
-              },
-            ]}
-            >
-            {usuario.prestador.disponivel ? "Disponível" : "Indisponível"}
-            </Text>
-            </View>
+      {/* MEU VEÍCULO (SE TIVER) */}
+      {usuario.veiculo && (
+        <Secao titulo="Meu veículo">
+          <ItemMenu
+            icone="car-sports"
+            titulo={usuario.veiculo.modelo}
+            descricao={`Placa ${usuario.veiculo.placa} · ${usuario.veiculo.cor}`}
+            onPress={() => router.push("/veiculo")}
+            ultimo
+          />
+        </Secao>
+      )}
 
-            {usuario.prestador.descricao_empresa ? (
-              <View style={{ marginTop: 8 }}>
-              <Text style={styles.rotulo}>Descrição / Serviços:</Text>
-              <Text style={styles.descricaoCorpo}>
-              {usuario.prestador.descricao_empresa}
-              </Text>
-              </View>
-            ) : null}
-            </View>
-            </View>
-          )}
+      <Secao titulo="Atividade">
+        <ItemMenu
+          icone="forum-outline"
+          titulo="Histórico de conversas"
+          descricao={ultimaConversa?.ultimaMensagem ? `${ultimaConversa.titulo}: ${ultimaConversa.ultimaMensagem}` : "Conversas com prestadores e com o suporte"}
+          contador={central.conversasAguardando}
+          onPress={() => router.push("/conversas")}
+        />
+        <ItemMenu
+          icone="bell-outline"
+          titulo="Notificações"
+          descricao="Atendimentos, mensagens e melhorias do app"
+          contador={central.naoLidas}
+          onPress={() => router.push("/notificacoes")}
+          ultimo={isPrestador}
+        />
+        {!isPrestador && (
+          <ItemMenu
+            icone="clipboard-text-clock-outline"
+            titulo="Meus atendimentos"
+            descricao="Pedidos de assistência feitos por você"
+            onPress={() => router.push("/atendimentos")}
+            ultimo
+          />
+        )}
+      </Secao>
 
-          {/* MEU VEÍCULO (SE TIVER) */}
-          {usuario.veiculo && (
-            <View style={styles.secaoContainer}>
-            <Text style={styles.secaoTitulo}>Meu veículo</Text>
-            <View style={styles.card}>
-            <View style={styles.cardHeader}>
-            <MaterialCommunityIcons
-            name="car-sports"
-            size={24}
-            color={CORES.destaque}
+      <Secao titulo="Conta">
+        <ItemMenu
+          icone="card-account-details-outline"
+          titulo="Dados pessoais"
+          descricao={[usuario.email, usuario.telefone].filter(Boolean).join(" · ")}
+          onPress={abrirModalEdicao}
+        />
+        <ItemMenu
+          icone="map-marker-outline"
+          titulo={isPrestador ? "Endereço da oficina / base" : "Endereço"}
+          descricao={enderecoResumo || "Adicionar endereço"}
+          onPress={() => router.push("/endereco")}
+          ultimo={isPrestador}
+        />
+        {!isPrestador && (
+          <>
+            <ItemMenu
+              icone="shield-key-outline"
+              titulo="Código de confirmação"
+              descricao="Informe ao prestador quando ele chegar"
+              valor="••••"
+              onPress={() => router.push("/codigo-confirmacao")}
             />
-            <Text style={styles.veiculoModelo}>
-            {usuario.veiculo.modelo}
-            </Text>
-            </View>
-            <Text style={styles.veiculoInfo}>
-            Placa:{" "}
-            <Text style={styles.destaqueTexto}>
-            {usuario.veiculo.placa}
-            </Text>{" "}
-            • Cor: {usuario.veiculo.cor}
-            </Text>
-            </View>
-            </View>
-          )}
+            <ItemMenu
+              icone="credit-card-outline"
+              titulo="Formas de pagamento"
+              descricao="Cartões para pagar os atendimentos"
+              onPress={() => router.push("/adicionar-cartao")}
+              ultimo
+            />
+          </>
+        )}
+      </Secao>
 
-          <View style={styles.secaoContainer}>
-            <Text style={styles.secaoTitulo}>Ajuda &amp; Atendimento</Text>
-            <TouchableOpacity
-              style={styles.cardBotao}
-              onPress={() => router.push("/suporte")}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-            >
-              <View style={styles.cardHeader}>
-                <MaterialCommunityIcons name="headset" size={22} color={CORES.destaque} />
-                <Text style={styles.cardBotaoTexto}>Falar com o Suporte</Text>
-              </View>
-              <MaterialCommunityIcons name="chevron-right" size={22} color={CORES.textoSuave} />
-            </TouchableOpacity>
-          </View>
-
-          {/* FORMAS DE PAGAMENTO */}
-          <View style={styles.secaoContainer}>
-          <Text style={styles.secaoTitulo}>Formas de Pagamento</Text>
-          <TouchableOpacity
-          style={styles.cardBotao}
-          onPress={() => router.push("/adicionar-cartao")}
-          activeOpacity={0.8}
-          >
-          <View style={styles.cardHeader}>
-          <MaterialCommunityIcons
-          name="credit-card-plus-outline"
-          size={22}
-          color={CORES.destaque}
+      <Secao titulo="Configurações">
+        <ItemMenu
+          icone="theme-light-dark"
+          titulo="Aparência"
+          valor={preferencia === "escuro" ? "Escuro" : preferencia === "claro" ? "Claro" : "Sistema"}
+          onPress={() => router.push("/configuracoes")}
+        />
+        <ItemMenu
+          icone="bell-cog-outline"
+          titulo="Gerenciar notificações"
+          onPress={() => router.push("/configuracoes-notificacoes")}
+        />
+        <ItemMenu
+          icone="lock-outline"
+          titulo="Segurança e privacidade"
+          onPress={() => router.push("/seguranca")}
+          ultimo={isPrestador}
+        />
+        {!isPrestador && (
+          <ItemMenu
+            icone="history"
+            titulo="Limpar histórico de busca"
+            descricao="Apaga as buscas recentes deste aparelho"
+            onPress={limparBuscas}
+            ultimo
           />
-          <Text style={styles.cardBotaoTexto}>Adicionar novo cartão</Text>
-          </View>
-          <MaterialCommunityIcons
-          name="chevron-right"
-          size={22}
-          color={CORES.textoSuave}
-          />
-          </TouchableOpacity>
-          </View>
+        )}
+      </Secao>
 
-          {/* APARÊNCIA */}
-          <View style={styles.secaoContainer}>
-            <Text style={styles.secaoTitulo}>Aparência</Text>
-            <View style={styles.temaOpcoes}>
-              {OPCOES_TEMA.map((opcao) => {
-                const ativo = preferencia === opcao.valor;
-                return (
-                  <TouchableOpacity
-                    key={opcao.valor}
-                    style={[styles.temaOpcao, ativo && styles.temaOpcaoAtiva]}
-                    onPress={() => definirPreferencia(opcao.valor)}
-                    activeOpacity={0.8}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: ativo }}
-                  >
-                    <MaterialCommunityIcons
-                      name={opcao.icone}
-                      size={20}
-                      color={ativo ? CORES.sobrePrimaria : CORES.textoSuave}
-                    />
-                    <Text style={[styles.temaOpcaoTexto, ativo && styles.temaOpcaoTextoAtivo]}>
-                      {opcao.rotulo}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
+      <Secao titulo="Ajuda e melhorias">
+        <ItemMenu
+          icone="headset"
+          titulo="Falar com o suporte"
+          onPress={() => router.push("/suporte")}
+        />
+        <ItemMenu
+          icone="clipboard-check-outline"
+          titulo="Ajude a melhorar o Mech"
+          descricao={pesquisaRespondida ? "Pesquisa respondida. Obrigado!" : "Pesquisa rápida, leva 1 minuto"}
+          contador={pesquisaRespondida ? undefined : 1}
+          onPress={() => router.push("/pesquisa")}
+          ultimo
+        />
+      </Secao>
 
-          </ScrollView>
+      <Secao>
+        {saindo ? (
+          <View style={styles.saindo}>
+            <ActivityIndicator color={CORES.erro} />
+          </View>
+        ) : (
+          <ItemMenu icone="logout" titulo="Sair da conta" onPress={sair} perigo ultimo />
+        )}
+      </Secao>
+
+      <Text style={styles.versao}>Mech · Assistência veicular</Text>
+      </View>
+      </ScrollView>
 
           {/* MODAL DE EDIÇÃO DE PERFIL */}
           <Modal
@@ -541,11 +617,47 @@ const OPCOES_TEMA: {
     );
   }
 
-  const criarEstilos = (CORES: Cores) =>
+  function Atalho({
+  icone,
+  rotulo,
+  contador,
+  onPress,
+  styles,
+  cores,
+}: {
+  icone: keyof typeof MaterialCommunityIcons.glyphMap;
+  rotulo: string;
+  contador?: number;
+  onPress: () => void;
+  styles: ReturnType<typeof criarEstilos>;
+  cores: Cores;
+}) {
+  return (
+    <TouchableOpacity
+      style={styles.atalho}
+      onPress={onPress}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={contador ? `${rotulo}, ${contador} novas` : rotulo}
+    >
+      <View>
+        <MaterialCommunityIcons name={icone} size={24} color={cores.destaque} />
+        {contador ? (
+          <View style={styles.atalhoContador}>
+            <Text style={styles.atalhoContadorTexto}>{contador > 9 ? "9+" : contador}</Text>
+          </View>
+        ) : null}
+      </View>
+      <Text style={styles.atalhoTexto}>{rotulo}</Text>
+    </TouchableOpacity>
+  );
+}
+
+const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: CORES.fundo,
+      backgroundColor: "transparent",
     },
     center: {
       justifyContent: "center",
@@ -572,7 +684,7 @@ const OPCOES_TEMA: {
     },
     header: {
       alignItems: "center",
-      marginBottom: 32,
+      marginBottom: 20,
     },
     nome: {
       fontSize: 22,
@@ -768,6 +880,74 @@ const OPCOES_TEMA: {
       fontWeight: "700",
       fontSize: 13,
     },
+    largura: { width: "100%", maxWidth: 520, alignSelf: "center" },
+    botaoEditar: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginTop: 14,
+      height: 40,
+      paddingHorizontal: 18,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: CORES.borda,
+      backgroundColor: CORES.cartao,
+    },
+    atalhos: { flexDirection: "row", gap: 10, marginTop: 4 },
+    atalho: {
+      flex: 1,
+      alignItems: "center",
+      gap: 6,
+      backgroundColor: CORES.cartao,
+      borderWidth: 1,
+      borderColor: CORES.borda,
+      borderRadius: 16,
+      paddingVertical: 14,
+    },
+    atalhoTexto: { fontSize: 13, fontWeight: "600", color: CORES.texto },
+    atalhoContador: {
+      position: "absolute",
+      top: -6,
+      right: -12,
+      minWidth: 18,
+      height: 18,
+      borderRadius: 9,
+      paddingHorizontal: 4,
+      backgroundColor: CORES.primaria,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    atalhoContadorTexto: { color: CORES.sobrePrimaria, fontSize: 11, fontWeight: "800" },
+    saindo: { height: 56, alignItems: "center", justifyContent: "center" },
+    versao: { textAlign: "center", fontSize: 12, color: CORES.textoSuave, marginTop: 24, marginBottom: 8 },
+    tituloAba: {
+      fontSize: 28,
+      fontWeight: "800",
+      color: CORES.texto,
+      letterSpacing: -0.5,
+      marginBottom: 12,
+    },
+    // Botões do estado de erro: largura própria, sem o flex: 1 do
+    // botaoAcao (que é feito para ficar lado a lado e aqui esticava
+    // o botão na altura da tela toda).
+    botaoErroPrimario: {
+      minWidth: 220,
+      height: 48,
+      borderRadius: 12,
+      backgroundColor: CORES.primaria,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 24,
+    },
+    botaoErroPrimarioTexto: { color: CORES.sobrePrimaria, fontSize: 15, fontWeight: "700" },
+    botaoErroSecundario: {
+      minWidth: 220,
+      height: 48,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 8,
+    },
+    botaoErroSecundarioTexto: { color: CORES.destaque, fontSize: 15, fontWeight: "700" },
     textoErro: {
       fontSize: 15,
       color: CORES.textoSuave,

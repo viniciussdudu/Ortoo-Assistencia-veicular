@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
 import { LogBox, Platform } from "react-native";
+import FundoMech from "../components/FundoMech";
 import StripeProviderWrapper from "../components/StripeProviderWrapper";
 import { TemaProvider, useTema } from "../src/tema";
 
@@ -17,6 +18,7 @@ function Navegacao() {
     <>
       <StatusBar style={escuro ? "light" : "dark"} />
       <Stack
+        screenLayout={({ children }) => <FundoMech>{children}</FundoMech>}
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: cores.fundo },

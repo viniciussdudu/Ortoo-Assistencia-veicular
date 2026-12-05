@@ -337,8 +337,8 @@ export default function StatusAtendimento() {
 
 const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
-  container: { flex: 1, backgroundColor: CORES.fundo },
-  center: { flex: 1, backgroundColor: CORES.fundo, justifyContent: "center", alignItems: "center" },
+  container: { flex: 1, backgroundColor: "transparent" },
+  center: { flex: 1, backgroundColor: "transparent", justifyContent: "center", alignItems: "center" },
   carregandoTexto: { color: CORES.textoSuave, marginTop: 12, fontSize: 14 },
   header: {
     flexDirection: "row",
@@ -394,7 +394,7 @@ const criarEstilos = (CORES: Cores) =>
   etapaItem: { flexDirection: "row", alignItems: "center", gap: 14 },
   iconeCirculo: { width: 38, height: 38, borderRadius: 19, backgroundColor: CORES.fundo, justifyContent: "center", alignItems: "center" },
   iconeConcluido: { backgroundColor: CORES.primaria },
-  iconeAtual: { backgroundColor: CORES.destaque },
+  iconeAtual: { backgroundColor: CORES.primaria },
   etapaTexto: { fontSize: 14, color: CORES.textoSuave, fontWeight: "600" },
   etapaTextoConcluida: { color: CORES.textoSuave },
   etapaTextoAtual: { color: CORES.destaque, fontWeight: "800" },

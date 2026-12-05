@@ -314,7 +314,7 @@ const criarEstilos = (CORES: Cores) =>
   },
   container: {
     flex: 1,
-    backgroundColor: CORES.fundo,
+    backgroundColor: "transparent",
   },
   center: {
     justifyContent: "center",

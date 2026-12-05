@@ -37,7 +37,8 @@ export default function TelaMapa() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const { categoria_id } = useLocalSearchParams<{ categoria_id: string }>();
+  // prestador_id (opcional) vem da tela Buscar: já deixa esse prestador selecionado.
+  const { categoria_id, prestador_id } = useLocalSearchParams<{ categoria_id: string; prestador_id?: string }>();
 
   const [clienteCoords, setClienteCoords] = useState<{
     latitude: number;
@@ -133,7 +134,10 @@ export default function TelaMapa() {
         if (response.ok) {
           setPrestadores(data);
           if (data.length > 0) {
-            setPrestadorSelecionado(data[0]);
+            const escolhido = prestador_id
+              ? data.find((p: any) => String(p.prestador_id ?? p.id) === String(prestador_id))
+              : undefined;
+            setPrestadorSelecionado(escolhido ?? data[0]);
           }
         } else {
           Alert.alert("Erro", data.erro || "Falha ao buscar prestadores disponíveis.");
@@ -146,7 +150,7 @@ export default function TelaMapa() {
     }
 
     buscarPrestadores();
-  }, [categoria_id]);
+  }, [categoria_id, prestador_id]);
 
   // MEMOIZAÇÃO DA LOCALIZAÇÃO DO MECÂNICO
   const mecanicoLocation = useMemo(() => {
@@ -483,10 +487,10 @@ async function processarPagamento(metodo: "PIX" | "DINHEIRO" | "CARTAO" = "PIX")
 
 const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
-  container: { flex: 1, backgroundColor: CORES.fundo },
+  container: { flex: 1, backgroundColor: "transparent" },
   carregandoContainer: {
     flex: 1,
-    backgroundColor: CORES.fundo,
+    backgroundColor: "transparent",
     justifyContent: "center",
     alignItems: "center",
   },

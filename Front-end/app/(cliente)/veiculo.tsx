@@ -21,8 +21,8 @@ import {
     atualizarQuilometragem,
     listarVeiculos,
     obterVeiculo,
-} from "../src/services/api";
-import { Cores, useEstilos, useTema } from "../src/tema";
+} from "../../src/services/api";
+import { Cores, useEstilos, useTema } from "../../src/tema";
 
 // TODO: trocar pelo id do usuario logado quando houver sessao real.
 const CLIENTE_ID = 1;
@@ -263,7 +263,7 @@ export default function PerfilVeiculo() {
   );
 
   return (
-    <SafeAreaView style={styles.tela}>
+    <SafeAreaView style={styles.tela} edges={["top", "left", "right"]}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
     <ScrollView
       contentContainerStyle={styles.scroll}
@@ -272,16 +272,12 @@ export default function PerfilVeiculo() {
     >
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.conteudo}>
+        {/* Agora é uma aba: título de seção no lugar do botão voltar */}
         <View style={styles.topo}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.voltar}>
-            <MaterialCommunityIcons
-              name="chevron-left"
-              size={26}
-              color={CORES.primaria}
-            />
-          </TouchableOpacity>
           <Text style={styles.topoTitulo}>Meu veículo</Text>
-          <View style={styles.voltar} />
+          <Text style={styles.topoSubtitulo}>
+            Manutenções, histórico e orientações de emergência.
+          </Text>
         </View>
 
         <View style={styles.cartaoVeiculo}>
@@ -494,9 +490,9 @@ export default function PerfilVeiculo() {
 }
 
 const sombra = Platform.select({
-  web: { boxShadow: "0 1px 3px rgba(31,49,64,0.08)" },
+  web: { boxShadow: "0 1px 3px rgba(31,35,40,0.08)" },
   default: {
-    shadowColor: "#1F3140",
+    shadowColor: "#1F2328",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
     shadowRadius: 3,
@@ -506,26 +502,31 @@ const sombra = Platform.select({
 
 const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
-  tela: { flex: 1, backgroundColor: CORES.fundo },
+  tela: { flex: 1, backgroundColor: "transparent" },
   scroll: { alignItems: "center", paddingVertical: 28 },
   conteudo: { width: "100%", maxWidth: 520, paddingHorizontal: 20 },
   centro: {
     flex: 1,
-    backgroundColor: CORES.fundo,
+    backgroundColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
     padding: 32,
     gap: 10,
   },
 
-  topo: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 20,
+  topo: { marginBottom: 20 },
+  topoTitulo: {
+    fontSize: 28,
+    fontWeight: "800",
+    color: CORES.texto,
+    letterSpacing: -0.5,
   },
-  voltar: { width: 32 },
-  topoTitulo: { fontSize: 16, fontWeight: "700", color: CORES.primaria },
+  topoSubtitulo: {
+    fontSize: 14,
+    color: CORES.textoSuave,
+    lineHeight: 20,
+    marginTop: 6,
+  },
 
   cartaoVeiculo: {
     backgroundColor: CORES.cartao,
@@ -557,7 +558,7 @@ const criarEstilos = (CORES: Cores) =>
   placaTexto: {
     fontSize: 15,
     fontWeight: "700",
-    color: CORES.primaria,
+    color: CORES.destaque,
     letterSpacing: 2,
   },
 
@@ -582,7 +583,7 @@ const criarEstilos = (CORES: Cores) =>
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: CORES.destaque,
+    backgroundColor: CORES.primaria,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -710,7 +711,7 @@ const criarEstilos = (CORES: Cores) =>
   },
   botaoAjuda: {
     marginTop: 4,
-    backgroundColor: CORES.destaque,
+    backgroundColor: CORES.primaria,
     borderRadius: 10,
     paddingVertical: 11,
     alignItems: "center",
@@ -725,7 +726,7 @@ const criarEstilos = (CORES: Cores) =>
     lineHeight: 20,
   },
   botaoPrimario: {
-    backgroundColor: CORES.destaque,
+    backgroundColor: CORES.primaria,
     borderRadius: 10,
     paddingVertical: 12,
     paddingHorizontal: 24,
