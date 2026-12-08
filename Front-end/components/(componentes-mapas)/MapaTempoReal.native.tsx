@@ -255,7 +255,7 @@ const criarEstilos = (CORES: Cores) =>
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: CORES.destaque,
+    backgroundColor: CORES.primaria,
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 2,

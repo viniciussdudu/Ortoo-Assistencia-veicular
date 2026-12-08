@@ -19,7 +19,7 @@ import { ApiError, login } from "../src/services/api";
 import { Cores, useEstilos, useTema } from "../src/tema";
 
 export default function Index() {
-  const { cores: CORES } = useTema();
+  const { cores: CORES, escuro } = useTema();
   const styles = useEstilos(criarEstilos);
   const router = useRouter();
 
@@ -69,7 +69,11 @@ export default function Index() {
             {/* Header da Marca */}
             <View style={styles.header}>
               <Image
-                source={require("../assets/images/Logo-Mech-horizontal.png")}
+                source={
+                escuro
+                  ? require("../assets/images/marca/mech-completa.png")
+                  : require("../assets/images/marca/mech-completa-claro.png")
+              }
                 style={styles.logoMarca}
                 resizeMode="contain"
                 accessible
@@ -150,7 +154,7 @@ const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: CORES.fundo,
+    backgroundColor: "transparent",
   },
   keyboardView: {
     flex: 1,
@@ -171,15 +175,15 @@ const criarEstilos = (CORES: Cores) =>
     marginBottom: 36,
   },
   logoMarca: {
-    width: 300,
-    height: 114,
+    width: 220,
+    height: 166,
     alignSelf: "center",
   },
   subtitle: {
     fontSize: 14,
     color: CORES.textoSuave,
     textAlign: "center",
-    marginTop: 8,
+    marginTop: 16,
   },
   inputContainer: {
     marginBottom: 16,

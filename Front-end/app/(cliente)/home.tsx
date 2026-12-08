@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { Stack, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -15,25 +16,13 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { ApiError, Categoria, listarCategorias } from "../src/services/api";
-import { Cores, useEstilos, useTema } from "../src/tema";
+import { ApiError, Categoria, listarCategorias } from "../../src/services/api";
+import { iconeDaCategoria } from "../../src/icones-categorias";
+import { Cores, useEstilos, useTema } from "../../src/tema";
 
-
-const ICONES: Record<string, keyof typeof MaterialCommunityIcons.glyphMap> = {
-  "pane seca": "gas-station",
-  bateria: "car-battery",
-  pneu: "car-tire-alert",
-  chaveiro: "key-variant",
-  reboque: "tow-truck",
-  "mecanica leve": "wrench",
-};
-
-function iconeDe(nome: string) {
-  return ICONES[nome.trim().toLowerCase()] ?? "car-wrench";
-}
 
 export default function Home() {
-  const { cores: CORES } = useTema();
+  const { cores: CORES, escuro } = useTema();
   const styles = useEstilos(criarEstilos);
   const router = useRouter();
 
@@ -82,7 +71,7 @@ export default function Home() {
   }
 
   return (
-    <SafeAreaView style={styles.tela}>
+    <SafeAreaView style={styles.tela} edges={["top", "left", "right"]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <KeyboardAvoidingView style={styles.keyboardContainer} behavior="padding">
@@ -94,13 +83,27 @@ export default function Home() {
         <View style={styles.conteudo}>
           {/* CABEÇALHO */}
           <View style={styles.cabecalho}>
-            <Image
-              source={require("../assets/images/Logo-Mech-horizontal.png")}
-              style={styles.logoMarca}
-              resizeMode="contain"
+            <View
+              style={styles.marca}
               accessible
+              accessibilityRole="image"
               accessibilityLabel="Mech: Assistência veicular"
-            />
+            >
+              <Image
+                source={require("../../assets/images/marca/mech-mascote.png")}
+                style={styles.logoMascote}
+                resizeMode="contain"
+              />
+              <Image
+                source={
+                  escuro
+                    ? require("../../assets/images/marca/mech-nome.png")
+                    : require("../../assets/images/marca/mech-nome-claro.png")
+                }
+                style={styles.logoNome}
+                resizeMode="contain"
+              />
+            </View>
             <View style={styles.acoesCabecalho}>
               <TouchableOpacity
                 style={styles.botaoPerfil}
@@ -136,6 +139,14 @@ export default function Home() {
             activeOpacity={0.85}
             onPress={() => abrirSolicitacao()}
           >
+            {/* Degradê vermelho da marca; os dois extremos mantêm
+                contraste >= 4.5:1 com o texto branco */}
+            <LinearGradient
+              colors={["#E0221D", "#A51410"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.sosDegrade}
+            />
             <View style={styles.sosIcone}>
               <MaterialCommunityIcons name="lifebuoy" size={26} color={CORES.sobrePrimaria} />
             </View>
@@ -218,7 +229,7 @@ export default function Home() {
                 >
                   <View style={styles.cartaoIcone}>
                     <MaterialCommunityIcons
-                      name={iconeDe(categoria.nome)}
+                      name={iconeDaCategoria(categoria.nome)}
                       size={22}
                       color={CORES.destaque}
                     />
@@ -251,7 +262,7 @@ const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: CORES.fundo,
+    backgroundColor: "transparent",
   },
   keyboardContainer: { flex: 1 },
   scroll: {
@@ -270,10 +281,9 @@ const criarEstilos = (CORES: Cores) =>
     alignItems: "center",
     marginBottom: 28,
   },
-  logoMarca: {
-    width: 172,
-    height: 65,
-  },
+  marca: { flexDirection: "row", alignItems: "center", gap: 8 },
+  logoMascote: { width: 64, height: 43 },
+  logoNome: { width: 124, height: 38 },
   acoesCabecalho: { flexDirection: "row", gap: 10 },
   botaoPerfil: {
     width: 44,
@@ -305,14 +315,18 @@ const criarEstilos = (CORES: Cores) =>
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: CORES.primaria,
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: 18,
+    padding: 18,
     marginBottom: 24,
-    shadowColor: CORES.primaria,
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: CORES.marca,
+    shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowRadius: 16,
+    elevation: 6,
+  },
+  sosDegrade: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 18,
   },
   sosIcone: {
     width: 44,

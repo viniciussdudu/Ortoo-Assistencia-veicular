@@ -20,7 +20,7 @@ import {
     listarMensagensSuporte,
     MensagemSuporte,
 } from "../src/services/api";
-import { useTema } from "../src/tema";
+import { Cores, useEstilos, useTema } from "../src/tema";
 
 const OPCOES_TRIAGEM = [
     { id: "1", icone: "credit-card-outline", rotulo: "Problemas com Pagamento", textoEnvio: "Preciso de ajuda com pagamentos ou cartões" },
@@ -32,6 +32,7 @@ const OPCOES_TRIAGEM = [
 export default function SuporteScreen() {
     const router = useRouter();
     const { cores } = useTema();
+    const styles = useEstilos(criarEstilos);
 
     const [mensagens, setMensagens] = useState<MensagemSuporte[]>([]);
     const [carregando, setCarregando] = useState(true);
@@ -107,7 +108,7 @@ export default function SuporteScreen() {
             >
             {!isMinha && (
                 <View style={styles.iconeSuporte}>
-                <MaterialCommunityIcons name="face-agent" size={18} color="#38bdf8" />
+                <MaterialCommunityIcons name="face-agent" size={18} color={cores.destaque} />
                 </View>
             )}
             <View
@@ -116,7 +117,9 @@ export default function SuporteScreen() {
                 isMinha ? styles.balaoUsuario : styles.balaoSuporte,
             ]}
             >
-            <Text style={styles.mensagemTexto}>{item.conteudo}</Text>
+            <Text style={[styles.mensagemTexto, isMinha && styles.mensagemTextoUsuario]}>
+              {item.conteudo}
+            </Text>
             <Text
             style={[
                 styles.horaTexto,
@@ -131,7 +134,7 @@ export default function SuporteScreen() {
     };
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: cores.fundo }]}>
+        <SafeAreaView style={styles.container}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <Stack.Screen options={{ headerShown: false }} />
 
@@ -141,7 +144,7 @@ export default function SuporteScreen() {
         style={styles.botaoVoltar}
         onPress={() => router.back()}
         >
-        <MaterialCommunityIcons name="arrow-left" size={24} color="#ffffff" />
+        <MaterialCommunityIcons name="arrow-left" size={24} color={cores.texto} />
         </TouchableOpacity>
         <View style={styles.headerInfo}>
         <Text style={styles.tituloHeader}>Suporte Mech</Text>
@@ -155,7 +158,7 @@ export default function SuporteScreen() {
         {/* Lista de Mensagens */}
         {carregando ? (
             <View style={styles.center}>
-            <ActivityIndicator size="large" color="#38bdf8" />
+            <ActivityIndicator size="large" color={cores.destaque} />
             </View>
         ) : (
             <FlatList
@@ -172,7 +175,7 @@ export default function SuporteScreen() {
                 <MaterialCommunityIcons
                 name="chat-processing-outline"
                 size={48}
-                color="#6b7280"
+                color={cores.textoSuave}
                 />
                 <Text style={styles.vazioTexto}>
                 Selecione um tópico abaixo ou envie uma mensagem para iniciar o atendimento.
@@ -200,7 +203,7 @@ export default function SuporteScreen() {
             <MaterialCommunityIcons
             name={opcao.icone as any}
             size={16}
-            color="#38bdf8"
+            color={cores.destaque}
             />
             <Text style={styles.chipTexto}>{opcao.rotulo}</Text>
             </TouchableOpacity>
@@ -213,7 +216,7 @@ export default function SuporteScreen() {
         <TextInput
         style={styles.input}
         placeholder="Digite sua dúvida ou mensagem..."
-        placeholderTextColor="#6b7280"
+        placeholderTextColor={cores.textoSuave}
         value={texto}
         onChangeText={setTexto}
         multiline
@@ -240,9 +243,13 @@ export default function SuporteScreen() {
             disabled={!texto.trim() || enviando}
             >
             {enviando ? (
-                <ActivityIndicator size="small" color="#ffffff" />
+                <ActivityIndicator size="small" color={cores.sobrePrimaria} />
             ) : (
-                <MaterialCommunityIcons name="send" size={20} color="#ffffff" />
+                <MaterialCommunityIcons
+                    name="send"
+                    size={20}
+                    color={texto.trim() ? cores.sobrePrimaria : cores.textoSuave}
+                />
             )}
             </TouchableOpacity>
             </View>
@@ -251,7 +258,8 @@ export default function SuporteScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const criarEstilos = (cores: Cores) =>
+  StyleSheet.create({
     container: {
         flex: 1,
     },
@@ -266,8 +274,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 14,
         borderBottomWidth: 1,
-        borderBottomColor: "#1f2937",
-        backgroundColor: "#111827",
+        borderBottomColor: cores.borda,
+        backgroundColor: cores.cartao,
     },
     botaoVoltar: {
         marginRight: 14,
@@ -279,7 +287,7 @@ const styles = StyleSheet.create({
     tituloHeader: {
         fontSize: 18,
         fontWeight: "700",
-        color: "#ffffff",
+        color: cores.texto,
     },
     onlineBadge: {
         flexDirection: "row",
@@ -291,11 +299,11 @@ const styles = StyleSheet.create({
         width: 8,
         height: 8,
         borderRadius: 4,
-        backgroundColor: "#22c55e",
+        backgroundColor: cores.sucesso,
     },
     subtituloHeader: {
         fontSize: 12,
-        color: "#9ca3af",
+        color: cores.textoSuave,
     },
     listaMensagens: {
         paddingHorizontal: 16,
@@ -317,7 +325,7 @@ const styles = StyleSheet.create({
         width: 28,
         height: 28,
         borderRadius: 14,
-        backgroundColor: "#1e293b",
+        backgroundColor: cores.destaqueSuave,
         alignItems: "center",
         justifyContent: "center",
         marginRight: 8,
@@ -330,17 +338,22 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
     },
     balaoUsuario: {
-        backgroundColor: "#2563eb",
+        backgroundColor: cores.primaria,
         borderBottomRightRadius: 4,
     },
     balaoSuporte: {
-        backgroundColor: "#1f2937",
+        backgroundColor: cores.cartao,
+        borderWidth: 1,
+        borderColor: cores.borda,
         borderBottomLeftRadius: 4,
     },
     mensagemTexto: {
-        color: "#ffffff",
+        color: cores.texto,
         fontSize: 15,
         lineHeight: 20,
+    },
+    mensagemTextoUsuario: {
+        color: cores.sobrePrimaria,
     },
     horaTexto: {
         fontSize: 11,
@@ -348,10 +361,10 @@ const styles = StyleSheet.create({
         alignSelf: "flex-end",
     },
     horaUsuario: {
-        color: "#bfdbfe",
+        color: "rgba(255, 255, 255, 0.85)",
     },
     horaSuporte: {
-        color: "#9ca3af",
+        color: cores.textoSuave,
     },
     vazioContainer: {
         alignItems: "center",
@@ -361,16 +374,16 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     vazioTexto: {
-        color: "#6b7280",
+        color: cores.textoSuave,
         fontSize: 14,
         textAlign: "center",
         lineHeight: 20,
     },
     containerOpcoes: {
         paddingVertical: 8,
-        backgroundColor: "#0f172a",
+        backgroundColor: cores.fundo,
         borderTopWidth: 1,
-        borderTopColor: "#1e293b",
+        borderTopColor: cores.borda,
     },
     scrollOpcoes: {
         paddingHorizontal: 14,
@@ -380,15 +393,15 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         gap: 6,
-        backgroundColor: "#1e293b",
+        backgroundColor: cores.cartao,
         paddingHorizontal: 12,
         paddingVertical: 8,
         borderRadius: 20,
         borderWidth: 1,
-        borderColor: "#334155",
+        borderColor: cores.borda,
     },
     chipTexto: {
-        color: "#e2e8f0",
+        color: cores.texto,
         fontSize: 13,
         fontWeight: "600",
     },
@@ -397,15 +410,15 @@ const styles = StyleSheet.create({
         alignItems: "center",
         paddingHorizontal: 12,
         paddingVertical: 10,
-        backgroundColor: "#111827",
+        backgroundColor: cores.cartao,
         borderTopWidth: 1,
-        borderTopColor: "#1f2937",
+        borderTopColor: cores.borda,
         gap: 10,
     },
     input: {
         flex: 1,
-        backgroundColor: "#1f2937",
-        color: "#ffffff",
+        backgroundColor: cores.superficie,
+        color: cores.texto,
         borderRadius: 20,
         paddingHorizontal: 16,
         paddingVertical: 10,
@@ -416,12 +429,11 @@ const styles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: "#2563eb",
+        backgroundColor: cores.primaria,
         alignItems: "center",
         justifyContent: "center",
     },
     botaoEnviarDesabilitado: {
-        backgroundColor: "#374151",
-        opacity: 0.6,
+        backgroundColor: cores.superficie,
     },
 });

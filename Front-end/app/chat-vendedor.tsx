@@ -185,7 +185,7 @@ export default function ChatVendedor() {
 
 const criarEstilos = (CORES: Cores) =>
   StyleSheet.create({
-  tela: { flex: 1, backgroundColor: CORES.fundo },
+  tela: { flex: 1, backgroundColor: "transparent" },
   flex: { flex: 1 },
   cabecalho: {
     minHeight: 72,
