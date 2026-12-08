@@ -20,7 +20,6 @@
 
 O **Mech: Assistência veicular** é uma plataforma de assistência sob demanda que conecta, por meio da geolocalização em tempo real, motoristas em situações de emergência a prestadores de serviços automotivos próximos, sem mensalidades ou contratos engessados.
 
-[Apresentação](Docs/Apresentação-Mech.pdf)
 ## Executar o projeto
 
 Consulte o [guia para executar o projeto](Docs/Como_Executar.md).
@@ -72,11 +71,15 @@ Nossa plataforma atende de forma integrada às duas pontas do ecossistema:
 
 ---
 
-## Sprints
+| Recurso | Onde acessar |
+|---|---|
+| **Vídeo do pitch Desafio Supernova** | [Assistir ao pitch](https://www.youtube.com/watch?v=LCB_4JCf6Do) |
+| **Landing page** | [Página do projeto](https://mechassistenciaveicular.com.br/) |
+| **Configuração e execução local** | [Guia de instalação](/Docs/Como_Executar.md) |
+| **Apresentação comercial** | [Ver apresentação](/Docs/Apresentação-Mech.pdf) |
+| **Apresentação técnica** | [Ver apresentação](https://youtu.be/mdJc_GotMmo) |
+| **APK do projeto** | [Mech: Assistência veicular](https://github.com/viniciussdudu/Ortoo-Assistencia-veicular/releases/tag/V1.0.0) |
 
-[sprint 1](docs/Sprints/sprint%201_%20criação%20de%20contas%20e%20etc.pdf) : [Release]()
-
-[sprint 2](docs/Sprints/Sprint_2_Planejamento.md) : [Release]()
 
 ## Testes automatizados
 
